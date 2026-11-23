@@ -416,6 +416,26 @@ ul.task-list input[type="checkbox"] {
   }
 }
 
+// Icon drawn from an SVG file through a CSS mask, so it takes the text and
+// hover colours like the font icons do. Set --icon-mask (and optionally
+// --icon-mask-size, for logos with padding in their viewBox) on the element.
+
+i.icon-mask {
+  display: inline-block;
+  line-height: 1;
+
+  &::before {
+    content: "";
+    display: inline-block;
+    width: 1em;
+    height: 1em;
+    vertical-align: -0.125em;
+    background-color: currentColor;
+    -webkit-mask: var(--icon-mask) center / var(--icon-mask-size, contain) no-repeat;
+    mask: var(--icon-mask) center / var(--icon-mask-size, contain) no-repeat;
+  }
+}
+
 // Social (bottom)
 
 .social {
