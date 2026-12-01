@@ -5,4 +5,4 @@ inline: true
 related_posts: false
 ---
 
-🇫🇷 I spent a wonderful week at the 2024 IEEE RAS 23rd International Conference on Humanoid Robots ([Humanoids](https://2024.ieee-humanoids.org/)) in Nancy, France. 
+🇫🇷 I spent a wonderful week at the 2024 IEEE RAS 23rd International Conference on Humanoid Robots ([Humanoids](https://2024.ieee-humanoids.org/)) in Nancy, France.

@@ -5,4 +5,4 @@ inline: true
 related_posts: false
 ---
 
-📑 I am happy to share my collaboration work with [Multi-Agent Robotic Motion Laboratory](https://www.marmotlab.org/) at National University of Singapore, *SATA: Safe and Adaptive Torque-Based Locomotion Policies Inspired by Animal Learning* has been accepted for publication in the Proceedings of Robotics: Science and Systems (RSS 2025).
+📑 I am happy to share my collaboration work with [Multi-Agent Robotic Motion Laboratory](https://www.marmotlab.org/) at National University of Singapore, _SATA: Safe and Adaptive Torque-Based Locomotion Policies Inspired by Animal Learning_ has been accepted for publication in the Proceedings of Robotics: Science and Systems (RSS 2025).

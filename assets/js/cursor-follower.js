@@ -67,9 +67,7 @@
   let themeColor = readThemeColor();
 
   function readThemeColor() {
-    const c = getComputedStyle(document.documentElement)
-      .getPropertyValue("--global-theme-color")
-      .trim();
+    const c = getComputedStyle(document.documentElement).getPropertyValue("--global-theme-color").trim();
     return c || "#005CAF";
   }
 
@@ -77,7 +75,11 @@
   function toRGBTriplet(color) {
     if (color.startsWith("#")) {
       let hex = color.slice(1);
-      if (hex.length === 3) hex = hex.split("").map((h) => h + h).join("");
+      if (hex.length === 3)
+        hex = hex
+          .split("")
+          .map((h) => h + h)
+          .join("");
       const num = parseInt(hex, 16);
       return `${(num >> 16) & 255}, ${(num >> 8) & 255}, ${num & 255}`;
     }
@@ -217,8 +219,7 @@
           const dy = iy - ciy;
           const dist = Math.sqrt(dx * dx + dy * dy);
           const ang = Math.atan2(dy, dx);
-          const wob =
-            1 + 0.3 * Math.sin(2 * ang + burst.p1) + 0.22 * Math.sin(3 * ang + burst.p2) + 0.15 * Math.sin(5 * ang + burst.p3);
+          const wob = 1 + 0.3 * Math.sin(2 * ang + burst.p1) + 0.22 * Math.sin(3 * ang + burst.p2) + 0.15 * Math.sin(5 * ang + burst.p3);
           const edge = R * wob; // wobbly boundary radius (in cells)
 
           // A cell is "reached" at its arrival radius: its own distance if it
@@ -255,11 +256,7 @@
   // Left-click on empty page area (not a link/control/media) grows the pool.
   function onClick(e) {
     if (e.button !== 0) return;
-    if (
-      e.target.closest(
-        "a, button, input, textarea, select, label, summary, [role='button'], [onclick], .no-cat"
-      )
-    ) {
+    if (e.target.closest("a, button, input, textarea, select, label, summary, [role='button'], [onclick], .no-cat")) {
       return;
     }
     spawnPool(e.clientX + window.scrollX, e.clientY + window.scrollY);

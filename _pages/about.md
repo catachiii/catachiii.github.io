@@ -27,6 +27,7 @@ I'm a doctoral student in Computer Science at [ETH Zürich](https://ethz.ch/en.h
 Prior to this, I received my master's degree in mechanical engineering at [ETH Zürich](https://ethz.ch/en.html) and my bachelor's degree in vehicle engineering at [Tsinghua University](https://www.tsinghua.edu.cn/en/).
 
 #### - research
+
 My research explores how legged robots 🐕 💃🏻, especially humanoids, can learn to move and interact with the physical world through learning- and model-based control.
 
 I am particularly interested in reinforcemen learning, physics-based simulation, and human motion priors to guide skill learning and motion generation. My goal is to enable robots to acquire dynamic and versatile skills and adapt their behavior across tasks, environments, and embodiments.
@@ -37,4 +38,3 @@ Other than professional bios, I am from [Chongqing](https://goo.gl/maps/dJPha9VP
 I am extremely fond of [Chongqing hot pot](https://en.wikipedia.org/wiki/Chongqing_hot_pot).
 
 I also enjoy photography 📷, video games 🎮, and movies 🍿. In my free time, I make latte arts ☕️, play tennis 🎾, and snowboard 🏂.
-

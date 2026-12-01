@@ -5,4 +5,4 @@ inline: true
 related_posts: false
 ---
 
-📝 I started to work as a student teaching assistant for [Dynamic Programming and Optimal Control](https://idsc.ethz.ch/education/lectures/optimal-control.html) in HS21 from [Prof. Dr. Raffaello D'Andrea](https://raffaello.name/) at ETH Zürich. 
+📝 I started to work as a student teaching assistant for [Dynamic Programming and Optimal Control](https://idsc.ethz.ch/education/lectures/optimal-control.html) in HS21 from [Prof. Dr. Raffaello D'Andrea](https://raffaello.name/) at ETH Zürich.

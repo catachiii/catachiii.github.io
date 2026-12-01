@@ -5,4 +5,4 @@ inline: true
 related_posts: false
 ---
 
-📑 I am delighted to share our recent collaboration between [Learning & Adaptive Systems Group (LAS)](https://las.inf.ethz.ch/) and [Computational Robotics Lab](http://crl.ethz.ch/) at ETH Zurich on *TARC: Time-Adaptive Robotic Control*, which has been accepted for publication on 2026 Conference on Robot Learning ([CoRL 2026](https://www.corl.org/)).
+📑 I am delighted to share our recent collaboration between [Learning & Adaptive Systems Group (LAS)](https://las.inf.ethz.ch/) and [Computational Robotics Lab](http://crl.ethz.ch/) at ETH Zurich on _TARC: Time-Adaptive Robotic Control_, which has been accepted for publication on 2026 Conference on Robot Learning ([CoRL 2026](https://www.corl.org/)).
