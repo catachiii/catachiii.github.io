@@ -3,7 +3,8 @@ layout: page
 title: reading
 permalink: /reading/
 description: A collection of books I have read.
-nav: True
+published: false
+nav: false
 nav_order: 4
 horizontal: false
 ---
