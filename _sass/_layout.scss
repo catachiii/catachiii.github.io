@@ -25,7 +25,7 @@ body {
 
 body.fixed-top-nav {
   // Add some padding for the nav-bar.
-  padding-top: 56px;
+  padding-top: 3.5rem; // the navbar's height, which follows the root font size
 }
 
 body.sticky-bottom-footer {

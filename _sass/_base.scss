@@ -34,6 +34,309 @@ hr {
   pointer-events: none;
 }
 
+// Typography: all text is set in EB Garamond (loaded with the other Google Fonts in _config.yml).
+// The exceptions are the name (.name-wordmark below), code and the icon fonts.
+html {
+  // Garamond's letters are small for their point size: 18px reads about like the 16px Roboto it replaced.
+  font-size: 112.5%;
+}
+
+body {
+  font-family: "EB Garamond", Georgia, "Times New Roman", serif;
+  // Garamond starts at 400. Declaring it (the theme's default is 300) keeps `bolder` meaning bold.
+  font-weight: 400;
+}
+
+// The English name, set in Permanent Marker: the title of the about page and the navbar brand on
+// every other page.
+.name-wordmark {
+  font-family: "Permanent Marker", "EB Garamond", Georgia, serif;
+  font-weight: 400;
+}
+
+// Glass. One material shared by the portrait on the about page, the cards of the cv, the
+// publication thumbnails and the "older news" cue (mixins, so they are defined before any use): a pane
+// that lets the sky and the page show through (frosted in the light theme, smoked in the dark one),
+// with a hairline rim that is brightest at the top, the edge the sun of the sky masthead lights.
+@mixin glass-pane {
+  position: relative;
+  border: 0;
+  border-radius: var(--glass-radius, 1.25rem);
+
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    padding: 1.5px;
+    background: radial-gradient(var(--glass-rim-shape, 120% 70%) at 50% 0%, var(--glass-rim), var(--glass-rim-soft) 45%, var(--glass-rim-faint) 80%);
+    -webkit-mask:
+      linear-gradient(#000 0 0) content-box,
+      linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask:
+      linear-gradient(#000 0 0) content-box,
+      linear-gradient(#000 0 0);
+    mask-composite: exclude;
+    pointer-events: none;
+  }
+}
+
+@mixin glass-frosted {
+  --glass-rim: rgba(255, 255, 255, 1);
+  --glass-rim-soft: rgba(255, 255, 255, 0.7);
+  --glass-rim-faint: rgba(190, 170, 130, 0.28);
+  // Milky at the top where the sun is, clearer in the middle, with a little light pooling at the foot.
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.5) 0%, rgba(255, 255, 255, 0.16) 45%, rgba(255, 255, 255, 0.3) 100%);
+  -webkit-backdrop-filter: blur(14px) saturate(1.6);
+  backdrop-filter: blur(14px) saturate(1.6);
+  box-shadow:
+    0 22px 44px -22px rgba(90, 65, 20, 0.35),
+    0 2px 8px rgba(90, 65, 20, 0.07),
+    inset 0 0 28px rgba(255, 255, 255, 0.45),
+    inset 0 -14px 22px -14px rgba(120, 95, 50, 0.12);
+}
+
+@mixin glass-smoked {
+  --glass-rim: rgba(255, 216, 170, 0.95);
+  --glass-rim-soft: rgba(255, 200, 150, 0.3);
+  --glass-rim-faint: rgba(255, 255, 255, 0.07);
+  // A faint milkiness over whatever is behind.
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.09) 0%, rgba(255, 255, 255, 0.025) 45%, rgba(255, 255, 255, 0.05) 100%);
+  -webkit-backdrop-filter: blur(14px) saturate(1.4);
+  backdrop-filter: blur(14px) saturate(1.4);
+  box-shadow:
+    0 22px 44px -22px rgba(0, 0, 0, 0.7),
+    inset 0 0 28px rgba(255, 255, 255, 0.04);
+}
+
+// Typing effect (a paragraph marked `{: .typewriter}`, typed out by common.js).
+.typewriter {
+  // Until the script takes over, the line is hidden so it does not flash fully written first. If the
+  // script never runs, this delayed zero-length animation shows it after 4 s.
+  @media (prefers-reduced-motion: no-preference) {
+    &:not(.is-typing):not(.is-typed) {
+      animation: typewriter-failsafe 0s linear 4s both;
+    }
+  }
+
+  .typewriter-rest {
+    visibility: hidden; // still takes up its space
+  }
+
+  .typewriter-caret {
+    display: inline-block;
+    width: 0;
+    height: 1em;
+    margin: 0 0.04em;
+    border-left: 0.09em solid currentColor;
+    vertical-align: -0.12em;
+    animation: typewriter-blink 0.9s steps(1, end) infinite;
+  }
+
+  // Once typed: four more blinks, then the caret fades out.
+  &.is-typed .typewriter-caret {
+    animation:
+      typewriter-blink 0.9s steps(1, end) 4,
+      typewriter-caret-out 400ms ease 3.6s forwards;
+  }
+}
+
+@keyframes typewriter-failsafe {
+  from {
+    visibility: hidden;
+  }
+  to {
+    visibility: visible;
+  }
+}
+
+@keyframes typewriter-blink {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0;
+  }
+}
+
+@keyframes typewriter-caret-out {
+  to {
+    opacity: 0;
+  }
+}
+
+// Scrollable news list (`announcements.scrollable`): where more items lie beyond an edge, the list
+// fades out toward it instead of being cut off. The two lengths are set by common.js from the
+// scroll position; without it they stay 0 and the list is simply cropped, as before.
+.news .table-responsive {
+  --news-fade-top: 0px;
+  --news-fade-bottom: 0px;
+  $news-fade: linear-gradient(to bottom, transparent 0, #000 var(--news-fade-top), #000 calc(100% - var(--news-fade-bottom)), transparent 100%);
+  -webkit-mask-image: $news-fade;
+  mask-image: $news-fade;
+}
+
+// The "older news" cue (added by common.js while the list has more below): a small pill of the
+// same glass as the portrait and the cv cards, centred just under the list's faded bottom edge.
+// It keeps its place when hidden, so nothing below it moves when the end of the list is reached.
+.news-more {
+  --glass-radius: 999px;
+  @include glass-pane;
+  @include glass-frosted;
+  display: block;
+  margin: 0.6rem auto 0;
+  padding: 0.15rem 0.9rem 0.2rem;
+  color: var(--global-text-color);
+  font-family: inherit;
+  font-size: 0.85rem;
+  font-style: italic;
+  line-height: 1.5;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    opacity 300ms ease,
+    visibility 300ms ease,
+    color 150ms ease;
+
+  html[data-theme="dark"] & {
+    @include glass-smoked;
+  }
+
+  &:hover,
+  &:focus-visible {
+    color: var(--global-theme-color);
+  }
+
+  &.is-hidden {
+    opacity: 0;
+    visibility: hidden; // also takes it out of the tab order
+  }
+
+  i {
+    display: inline-block;
+    font-size: 0.9em;
+    font-style: normal;
+    vertical-align: -0.08em;
+    animation: news-more-nudge 2.4s ease-in-out infinite;
+
+    @media (prefers-reduced-motion: reduce) {
+      animation: none;
+    }
+  }
+}
+
+@keyframes news-more-nudge {
+  0%,
+  60%,
+  100% {
+    transform: translateY(0);
+  }
+  30% {
+    transform: translateY(0.18em);
+  }
+}
+
+// Chinese name under the title on the about page. The glyphs are a mask, so they take the text
+// colour: black on the light theme, near-white on the dark one, cross-fading with everything else.
+.chinese-name {
+  display: inline-block;
+  width: 84px;
+  aspect-ratio: 1520 / 792;
+  vertical-align: middle;
+  background-color: var(--global-text-color);
+  -webkit-mask: url("../img/chinese_name.svg") center / contain no-repeat;
+  mask: url("../img/chinese_name.svg") center / contain no-repeat;
+}
+
+// Sky masthead: a WebGL sky behind the top of every page, drawn by
+// assets/js/sky.js and driven by assets/js/sky-masthead.js. It is part of the
+// page (not fixed), so it scrolls away with the title, and the mask dissolves it
+// into the page background so the text further down sits on the plain page.
+#sky-masthead {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 520px;
+  z-index: -1;
+  pointer-events: none;
+  // An eased fade: a plain two-stop gradient leaves a visible edge where it starts.
+  $sky-fade: linear-gradient(
+    to bottom,
+    #000 0%,
+    #000 22%,
+    rgba(0, 0, 0, 0.92) 34%,
+    rgba(0, 0, 0, 0.74) 46%,
+    rgba(0, 0, 0, 0.5) 58%,
+    rgba(0, 0, 0, 0.27) 70%,
+    rgba(0, 0, 0, 0.1) 82%,
+    rgba(0, 0, 0, 0.02) 92%,
+    transparent 100%
+  );
+  -webkit-mask-image: $sky-fade;
+  mask-image: $sky-fade;
+
+  @media (max-width: 576px) {
+    height: 420px;
+  }
+
+  @media print {
+    display: none;
+  }
+
+  canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+    // Hidden until the first frame is drawn; without WebGL2 it simply stays hidden.
+    opacity: 0;
+    transition: opacity 900ms ease;
+  }
+
+  // At dusk the glow above the sun is as bright as the nav links in front of it. This darkens the
+  // very top of the sky toward the plate's own indigo so the links keep their contrast.
+  &::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 130px;
+    background: linear-gradient(to bottom, rgba(17, 14, 34, 0.78), rgba(17, 14, 34, 0.52) 40%, rgba(17, 14, 34, 0));
+    opacity: 0;
+    transition: opacity 900ms ease;
+
+    html[data-theme="dark"] body.has-sky & {
+      opacity: 1;
+    }
+  }
+}
+
+// `has-sky` is set by sky-masthead.js once the first frame is on screen.
+body.has-sky #sky-masthead canvas {
+  // The morning sky is a wash on white paper, so it is thinned a little; dusk is shown as rendered.
+  opacity: 0.75;
+
+  html[data-theme="dark"] & {
+    opacity: 1;
+  }
+}
+
+// Over the sky the navbar is see-through; it turns solid again once the page is scrolled
+// (`sky-scrolled`) or the collapsed menu is open on a small screen.
+#sky-masthead ~ header .navbar {
+  transition:
+    background-color 300ms ease,
+    border-color 300ms ease;
+}
+
+body.has-sky:not(.sky-scrolled) .navbar:not(:has(.navbar-collapse.show, .navbar-collapse.collapsing)) {
+  background-color: transparent;
+  border-bottom-color: transparent;
+}
+
 table {
   td,
   th {
@@ -228,6 +531,45 @@ ul.task-list input[type="checkbox"] {
   }
 }
 
+// Glass portrait (`profile.image_glass` in about.md). The light picture is a cut-out of the person
+// (no backdrop of its own) standing in a pane of frosted glass. The dark picture is a full
+// photograph: it fills its pane and takes only the pane's corners, rim and shadow.
+.profile-glass {
+  margin-bottom: 1rem;
+
+  figure {
+    margin: 0;
+  }
+
+  picture,
+  img {
+    display: block; // no descender gap under the picture
+  }
+
+  .profile-image-light,
+  .profile-image-dark {
+    @include glass-pane;
+    overflow: hidden; // the pane's corners crop the figure
+  }
+
+  .profile-image-light {
+    @include glass-frosted;
+
+    img {
+      // The person stands in front of the glass.
+      filter: drop-shadow(0 10px 18px rgba(60, 45, 20, 0.2));
+    }
+  }
+
+  .profile-image-dark {
+    // The rim and the shadow of smoked glass, without the glass itself: the photograph covers it.
+    --glass-rim: rgba(255, 216, 170, 0.95);
+    --glass-rim-soft: rgba(255, 200, 150, 0.3);
+    --glass-rim-faint: rgba(255, 255, 255, 0.07);
+    box-shadow: 0 22px 44px -22px rgba(0, 0, 0, 0.7);
+  }
+}
+
 .profile.float-right {
   margin-left: 1rem;
 }
@@ -239,6 +581,10 @@ ul.task-list input[type="checkbox"] {
 @media (min-width: 576px) {
   .profile {
     width: 30%;
+    // Beside the text, the picture starts level with the second paragraph ("I'm a doctoral
+    // student…"), its top edge on the capitals of that line: one line of greeting (1.5rem) and its
+    // paragraph gap (1rem) down, plus the 0.44rem from the top of a line to the top of its capitals.
+    margin-top: 2.94rem;
 
     .address {
       p {
@@ -550,17 +896,26 @@ footer.sticky-bottom {
 .cv {
   margin-bottom: 40px;
 
+  // The cards are panes of the same glass as the portrait on the about page.
   .card {
-    background-color: var(--global-card-bg-color);
-    border: 1px solid var(--global-divider-color);
+    // On a tall card the lit part of the rim keeps a fixed depth instead of growing with the card.
+    --glass-rim-shape: 75% 16rem;
+    @include glass-pane;
+    @include glass-frosted;
+
+    html[data-theme="dark"] & {
+      @include glass-smoked;
+    }
 
     .list-group-item {
-      background-color: inherit;
+      background-color: transparent;
       border-color: var(--global-divider-color);
 
       .badge {
         color: var(--global-card-bg-color) !important;
         background-color: var(--global-theme-color) !important;
+        // 12px, as before the root size grew: a long range ("Aug 2020 - Jul 2023") must fit its column.
+        font-size: 0.667rem;
       }
     }
   }
@@ -770,7 +1125,37 @@ footer.sticky-bottom {
     li {
       margin-bottom: 1rem;
 
-      .preview {
+      // The thumbnail takes the shape of the glass panes (the portrait, the cv cards): the same
+      // corners, hairline rim and shadow. The picture is opaque and fills the pane edge to edge, so
+      // there is no glass to show around it and none is drawn.
+      .abbr figure {
+        --glass-radius: 0.9rem;
+        --glass-rim: rgba(255, 255, 255, 0.9);
+        --glass-rim-soft: rgba(255, 255, 255, 0.35);
+        --glass-rim-faint: rgba(190, 170, 130, 0.2);
+        @include glass-pane;
+        overflow: hidden;
+        margin: 0 0 0.5rem;
+        box-shadow:
+          0 22px 44px -22px rgba(90, 65, 20, 0.35),
+          0 2px 8px rgba(90, 65, 20, 0.07);
+
+        html[data-theme="dark"] & {
+          --glass-rim: rgba(255, 216, 170, 0.95);
+          --glass-rim-soft: rgba(255, 200, 150, 0.3);
+          --glass-rim-faint: rgba(255, 255, 255, 0.07);
+          box-shadow: 0 22px 44px -22px rgba(0, 0, 0, 0.7);
+        }
+
+        picture,
+        img {
+          display: block;
+        }
+
+        .preview {
+          border-radius: 0 !important; // the pane crops the corners
+          box-shadow: none !important; // overrides .z-depth-1
+        }
       }
 
       .abbr {
@@ -797,8 +1182,26 @@ footer.sticky-bottom {
         }
       }
 
+      // Entries use the same two columns as the news table (see news.liquid): a fifth of the text
+      // width for the thumbnail, like the date, and the rest for the entry, out to the right edge.
+      // The row is 30px wider than the text because of the grid's gutters.
+      @media (min-width: 576px) {
+        .row > .abbr {
+          flex: 0 0 calc((100% - 30px) * 0.2);
+          max-width: calc((100% - 30px) * 0.2);
+        }
+
+        .row > div[id] {
+          flex: 1 1 0;
+          max-width: none;
+        }
+      }
+
+      // The title is told apart from the authors by size, not weight.
       .title {
-        font-weight: bolder;
+        font-size: 1.2em;
+        line-height: 1.3;
+        margin-bottom: 0.15em;
       }
 
       .author {

@@ -17,6 +17,10 @@
 
   <!-- Body -->
   <body class="{% if site.navbar_fixed %}fixed-top-nav{% endif %} {% unless site.footer_fixed %}sticky-bottom-footer{% endunless %}">
+    {% if site.sky_masthead.enabled and page.sky != false %}
+      <!-- Sky masthead: a WebGL sky behind the top of the page (assets/js/sky-masthead.js) -->
+      <div id="sky-masthead" aria-hidden="true"><canvas></canvas></div>
+    {% endif %}
     {% if site.cursor_follower.enabled %}
       <!-- Cursor-follower background decoration -->
       <canvas id="cursor-follower-bg" aria-hidden="true"></canvas>

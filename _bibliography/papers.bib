@@ -7,7 +7,7 @@
   year={2026},
   preview={fmp.gif},
   abstract={Rewards for a whole-body humanoid skill are often defined by its outcome, but such rewards do not determine the intermediate motion that leads to it. A tennis return, for example, can be rewarded by where the ball lands, leaving the approach, the preparation of the swing, and the follow-through unspecified. Our goal is to use human motion data to provide a motion prior that explicitly guides the policy toward movements that are both natural and appropriate to the task at each moment. We propose Flow-Matching Motion Prior (FMP), a motion prior that guides policy training with an explicit, task-conditioned reference, obtained by projecting the robot's motion onto the data manifold of a pretrained flow-matching model. Unlike in motion tracking, no clip has to be selected or time-aligned, and unlike with adversarial and score-matching priors, the reward has an explicit reference, so it can be inspected, tuned term by term, and restricted to parts of the body. We evaluate FMP on locomotion, stylized locomotion, box carrying, and tennis, both in simulation and on a real Unitree G1 humanoid. In tennis, a single policy trained with the task-conditioned prior learns both forehand and backhand strokes, while neither an unconditional prior nor the task reward alone achieves this. All policies transfer to the robot without fine-tuning and use neither a reference motion nor the prior at deployment.},
-  selected={false},
+  selected={true},
   website={https://fmp-humanoid.github.io/},
   video={https://youtu.be/5B14AXc9jaA?si=H1JFcyAUSFAIJNra},
   arxiv={2611.38630},
@@ -20,7 +20,7 @@
   year={2026},
   preview={dtmr.png},
   abstract={Legged robots can learn expressive whole-body skills from the motions of humans and animals. Due to the morphology gap between the source and the robot, however, the motion must be tailored to the dynamic properties of the robot. In particular, dynamic motions such as a jump require careful adjustment, since their timing and control are interdependent. We propose dense temporal motion retargeting (DTMR), which jointly optimizes timing and control within a single optimization, where dense means that the timing is adjusted for every control step. This dense formulation enables DTMR to deform only the parts of the motion that need a change in timing. The problem is solved with sampling-based model predictive control (MPC) in parallel on a GPU. We evaluate DTMR against baselines on two hours of human motion with four humanoid robots, where the results show that DTMR outperforms baseline methods, particularly on dynamic motions. We also show that allowing more temporal deformation yields more precise retargeting. We further compare DTMR with a baseline that optimizes the temporal dimension, where the result shows that DTMR retargets more precisely under the same deformation budget while being ~19x faster. Lastly, policies trained on our references transfer to a real humanoid robot.},
-  selected={false},
+  selected={true},
   website={https://jaeryeongnicolekim.com/Dense-Temporal-Motion-Retargeting-For-Legged-Robots/},
   arxiv={2609.38617},
 }
@@ -32,7 +32,7 @@
   year={2026},
   preview={bcg.gif},
   abstract={Differentiable simulation provides analytic gradients of robot dynamics, enabling fast and sample-efficient first-order policy optimization. However, obtaining smooth and informative gradients through rigid-body contact typically requires softened contact models, often at the expense of physical fidelity and thereby limiting learned policies largely to simulation. This trade-off becomes particularly consequential for dynamic humanoid motions, where accurate contact dynamics are critical for transferring policies to the real world. Increasing contact stiffness in rigid-body simulation improves the fidelity of interactions, but also makes the dynamics increasingly sensitive to small state perturbations, producing high-variance gradients that can destabilize first-order policy learning. To address this, we propose \emph{Bundled Contact Gradients (BCG)}, a contact-local randomized smoothing framework for differentiable policy learning. When stiff contact is detected, our method evaluates a local bundle of randomized perturbation rollouts around the stiff contact configuration and aggregates their gradient signal thereby reducing gradient variance. We demonstrate the effectiveness of our method by successfully training and transferring dynamic motions zero-shot onto a real-world Unitree G1 humanoid platform. Videos and supplementary information can be found at https://bundledcontactgradients.github.io/},
-  selected={false},
+  selected={true},
   website={https://bundledcontactgradients.github.io/},
   arxiv={2609.30951},
 }
@@ -44,7 +44,7 @@
   year={2026},
   preview={kino.png},
   abstract={Humanoid loco-manipulation requires robots to interpret task instructions and scene semantics while executing coordinated whole-body motions. We propose a hierarchical framework that uses motion keyframes as an intermediate representation between Vision-Language Model (VLM) planning and Reinforcement Learning (RL) control. Each keyframe specifies a target whole-body robot pose and, when applicable, an object pose. Given a language instruction, scene observations, and execution feedback, the VLM selects successive task-relevant keyframes from a predefined library. The selected keyframes are retargeted to the current scene to account for object poses and dimensions. A keyframe-conditioned whole-body policy then generates joint-level actions to reach these goals. We introduce a saliency-based keyframe sampling strategy for low-level policy training that improves end-to-end task success rate from 44% to 92% when using sparse VLM keyframes. We evaluate our framework on object pickup, transport, and placement tasks in simulation and on a Unitree G1 humanoid. The system successfully performs both one- and two-handed manipulation and generalises to placement locations beyond the training reference data.},
-  selected={false},
+  selected={true},
   arxiv={2609.18869},
 }
 
@@ -81,7 +81,7 @@
   year={2026},
   preview={apex.gif},
   abstract={Learning natural, animal-like locomotion from demonstrations has become a core paradigm in legged robotics. Despite the recent advancements in motion tracking, most existing methods demand extensive tuning and rely on reference data during deployment, limiting adaptability. We present APEX (Action Priors enable Efficient Exploration), a plug-and-play extension to state-of-the-art motion tracking algorithms that eliminates any dependence on reference data during deployment, improves sample efficiency, and reduces parameter tuning effort. APEX integrates expert demonstrations directly into reinforcement learning (RL) by incorporating decaying action priors, which initially bias exploration toward expert demonstrations but gradually allow the policy to explore independently. This is combined with a multi-critic framework that balances task performance with motion style. Moreover, APEX enables a single policy to learn diverse motions and transfer reference-like styles across different terrains and velocities, while remaining robust to variations in reward design. We validate the effectiveness of our method through extensive experiments in both simulation and on a Unitree Go2 robot. By leveraging demonstrations to guide exploration during RL training, without imposing explicit bias toward them, APEX enables legged robots to learn with greater stability, efficiency, and generalization. We believe this approach paves the way for guidance-driven RL to boost natural skill acquisition in a wide array of robotic tasks, from locomotion to manipulation. We will release our full code upon paper acceptance.},
-  selected={true},
+  selected={false},
   arxiv={2511.09091},
   website={https://marmotlab.github.io/APEX/},
 }
@@ -105,7 +105,7 @@
   year={2026},
   preview={switch.png},
   abstract={Recent advances in whole-body robot control have enabled humanoid and legged robots to perform increasingly agile and coordinated motions. However, standardized benchmarks for evaluating these capabilities in real-world settings, and in direct comparison to humans, remain scarce. Existing evaluations often rely on pre-collected human motion datasets or simulation-based experiments, which limit reproducibility, overlook hardware factors, and hinder fair human–robot comparisons. We present Switch-JustDance, a low-cost and reproducible benchmarking pipeline that leverages motion-sensing console games, Just Dance on the Nintendo Switch, to evaluate robot whole-body control. Using Just Dance on the Nintendo Switch as a representative platform, Switch-JustDance converts in-game choreography into robot-executable motions through streaming, motion reconstruction, and motion retargeting modules and enables users to evaluate controller performance through the game's built-in scoring system. We first validate the evaluation properties of Just Dance, analyzing its reliability, validity, sensitivity, and potential sources of bias. Our results show that the platform provides consistent and interpretable performance measures, making it a suitable tool for benchmarking embodied AI. Building on this foundation, we benchmark three state-of-the-art humanoid whole-body controllers on hardware and provide insights into their relative strengths and limitations. },
-  selected={true},
+  selected={false},
   arxiv={2511.17925},
   website={https://switch-justdance.github.io/},
 }
@@ -152,7 +152,7 @@
 }
 
 @article{cheng2025rambo,
-  title={RAMBO: RL-augmented Model-based Whole-body Control for Loco-manipulation},
+  title={RAMBO: RL-Augmented Model-Based Whole-Body Control for Loco-Manipulation},
   author={Jin Cheng and Dongho Kang and Gabriele Fadini and Guanya Shi and Stelian Coros},
   journal={IEEE Robotics and Automation Letters (RA-L)},
   year={2025},
@@ -173,7 +173,7 @@
   arxiv={2404.11557},
   preview={stmr.gif},
   abstract={This work introduces a motion retargeting approach for legged robots, which aims to create motion controllers that imitate the fine behavior of animals. Our approach, namely spatio-temporal motion retargeting (STMR), guides imitation learning procedures by transferring motion from source to target, effectively bridging the morphological disparities by ensuring the feasibility of imitation on the target system. Our STMR method comprises two components: spatial motion retargeting (SMR) and temporal motion retargeting (TMR). On the one hand, SMR tackles motion retargeting at the kinematic level by generating kinematically feasible whole-body motions from keypoint trajectories. On the other hand, TMR aims to retarget motion at the dynamic level by optimizing motion in the temporal domain. We showcase the effectiveness of our method in facilitating Imitation Learning (IL) for complex animal movements through a series of simulation and hardware experiments. In these experiments, our STMR method successfully tailored complex animal motions from various media, including video captured by a hand-held camera, to fit the morphology and physical properties of the target robots. This enabled RL policy training for precise motion tracking, while baseline methods struggled with highly dynamic motion involving flying phases. Moreover, we validated that the control policy can successfully imitate six different motions in two quadruped robots with different dimensions and physical properties in real-world settings.},
-  selected={true},
+  selected={false},
   website={https://taerimyoon.me/Spatio-Temporal-Motion-Retargeting-for-Quadruped-Robots/},
   video={https://youtu.be/rXW69cSl25A}
 }
@@ -186,7 +186,7 @@
   arxiv={2502.12674},
   preview={sata.png},
   abstract={Despite recent advances in learning-based controllers for legged robots, deployments in human-centric environments remain limited by safety concerns. Most of these approaches use position-based control, where policies output target joint angles that must be processed by a low-level controller (e.g., PD or impedance controllers) to compute joint torques. Although impressive results have been achieved in controlled real-world scenarios, these methods often struggle with compliance and adaptability when encountering environments or disturbances unseen during training, potentially resulting in extreme or unsafe behaviors. Inspired by how animals achieve smooth and adaptive movements by controlling muscle extension and contraction, torque-based policies offer a promising alternative by enabling precise and direct control of the actuators in torque space. In principle, this approach facilitates more effective interactions with the environment, resulting in safer and more adaptable behaviors. However, challenges such as a highly nonlinear state space and inefficient exploration during training have hindered their broader adoption. To address these limitations, we propose SATA, a bio-inspired framework that mimics key biomechanical principles and adaptive learning mechanisms observed in animal locomotion. Our approach effectively addresses the inherent challenges of learning torque-based policies by significantly improving early-stage exploration, leading to high-performance final policies. Remarkably, our method achieves zero-shot sim-to-real transfer. Our experimental results indicate that SATA demonstrates remarkable compliance and safety, even in challenging environments such as soft/slippery terrain or narrow passages, and under significant external disturbances, highlighting its potential for practical deployments in human-centric and safety-critical scenarios.},
-  selected={true},
+  selected={false},
   video={https://youtu.be/b1cpTq0Rc5w},
   website={https://github.com/marmotlab/SATA},
 }
@@ -211,7 +211,7 @@
   arxiv={2410.16687},
   preview={dare.png},
   abstract={Autonomous robot exploration requires a robot to efficiently explore and map unknown environments. Compared to conventional methods that can only optimize paths based on the current robot belief, learning-based methods show the potential to achieve improved performance by drawing on past experiences to reason about unknown areas. In this paper, we propose DARE, a novel generative approach that leverages diffusion models trained on expert demonstrations, which can explicitly generate an exploration path through one-time inference. We build DARE upon an attention-based encoder and a diffusion policy model, and introduce ground truth optimal demonstrations for training to learn better patterns for exploration. The trained planner can reason about the partial belief to recognize the potential structure in unknown areas and consider these areas during path planning. Our experiments demonstrate that DARE achieves on-par performance with both conventional and learning-based state-of-the-art exploration planners, as well as good generalizability in both simulations and real-life scenarios.},
-  selected={true},
+  selected={false},
 }
 
 @article{digiuro2024metareinforcementlearninguniversalquadrupedal,
@@ -254,7 +254,7 @@
 }
 
 @article{cheng2023learning,
-  title={Learning Diverse Skills for Local Navigation under Multi-constraint Optimality},
+  title={Learning Diverse Skills for Local Navigation under Multi-Constraint Optimality},
   author={Jin Cheng and Marin Vlastelica and Pavel Kolev and Chenhao Li and Georg Martius},
   journal={IEEE International Conference on Robotics and Automation (ICRA 2024)},
   year={2024},
@@ -269,7 +269,7 @@
 
 
 @article{kang2023rl+,
-  title={RL+ Model-based Control: Using On-demand Optimal Control to Learn Versatile Legged Locomotion},
+  title={RL+ Model-Based Control: Using On-Demand Optimal Control to Learn Versatile Legged Locomotion},
   author={Kang, Dongho and Cheng, Jin and Zamora, Miguel and Zargarbashi, Fatemeh and Coros, Stelian},
   journal={IEEE Robotics and Automation Letters (RA-L)},
   year={2023},
@@ -283,7 +283,7 @@
 }
 
 @article{cheng2022haptic,
-  title={Haptic Teleoperation of High-dimensional Robotic Systems Using a Feedback MPC Framework},
+  title={Haptic Teleoperation of High-Dimensional Robotic Systems Using a Feedback MPC Framework},
   author={Cheng, Jin and Abi-Farraj, Firas and Farshidian, Farbod and Hutter, Marco},
   journal={IEEE/RSJ International Conference on Intelligent Robots and Systems (IROS 2022)},
   year={2022},
