@@ -5,6 +5,7 @@
  * (https://github.com/thecuvii/solaris, https://solaris.cuvii.dev/sky/).
  * The fragment shader and the CPU-side constants are Solaris' own; only the
  * React wrapper was replaced by the small renderer at the bottom of this file.
+ * One setting is added to the shader: `flareArtifacts` (see DEFAULTS).
  *
  * ---------------------------------------------------------------------------
  * MIT License
@@ -51,6 +52,7 @@ uniform float uDuskFlush;
 uniform float uExposure;
 uniform float uField;
 uniform float uFlare;
+uniform float uFlareArtifacts;
 uniform float uFlareRays;
 uniform float uFlareStar;
 uniform float uGlare;
@@ -435,12 +437,24 @@ void main() {
     float canvasUnit = min(uResolution.x, uResolution.y);
     vec2 fromSun = (gl_FragCoord.xy - uCompositionCenter) / canvasUnit;
     vec2 flareUv = fromSun + uFlarePos;
-    float hotspot = flareRays(flareUv, uFlarePos, 1.15, uGlowScale, uFlareRays);
-    vec3 ghosts = flareGhosts(flareUv, uFlarePos);
-    // Halo ring (Chapman): a circle about the optical centre whose radius is
-    // the centre-to-sun distance, so it always passes through the sun.
-    float haloRing = exp(-pow((length(flareUv) - length(uFlarePos)) / 0.04, 2.0));
-    float star = uFlareStar > 0.0 ? apertureStar(fromSun, uFlareRad, uGlowScale) : 0.0;
+    // uFlareArtifacts scales what the lens draws on top of the glow: the rays
+    // of the hotspot, the ghosts, the halo ring and the aperture star. At zero
+    // the flare is only the hotspot's smooth glow and the sensor bloom.
+    float hotspot = flareRays(flareUv, uFlarePos, 1.15 * uFlareArtifacts, uGlowScale, uFlareRays);
+    vec3 artifacts = vec3(0.0);
+    if (uFlareArtifacts > 0.0) {
+      vec3 ghosts = flareGhosts(flareUv, uFlarePos);
+      // Halo ring (Chapman): a circle about the optical centre whose radius is
+      // the centre-to-sun distance, so it always passes through the sun.
+      float haloRing = exp(-pow((length(flareUv) - length(uFlarePos)) / 0.04, 2.0));
+      float star = uFlareStar > 0.0 ? apertureStar(fromSun, uFlareRad, uGlowScale) : 0.0;
+      // Ghosts lean red-orange like real coatings do.
+      artifacts = (
+        ghosts * vec3(1.0, 0.42, 0.26) * 1.0 +
+        vec3(1.0, 0.38, 0.18) * haloRing * (0.1 + 0.18 * uFlareStar) +
+        mix(glowTint, vec3(1.0), 0.3) * star * 0.45 * uFlareStar
+      ) * uFlareArtifacts;
+    }
     // Sensor bloom. Charge spill grows with over-exposure: below clipping it is
     // a faint warm glow around the disc; past it the blown region turns white
     // and outgrows the disc, as in photographs. Super-gaussian plateau gives a
@@ -449,14 +463,12 @@ void main() {
     float flareR = length(fromSun);
     float bloomShape = exp(-pow(flareR / uBloomOuter, 3.0)) * 0.45 + exp(-pow(flareR / uBloomInner, 2.0)) * 0.45;
     float bloom = bloomShape * (0.35 + uOver * 1.4);
-    // Rays and glow carry the sky's warm tint; ghosts lean red-orange like
-    // real coatings do. All scene-linear so exposure and ACES shape them.
+    // Rays and glow carry the sky's warm tint. All scene-linear so exposure
+    // and ACES shape them.
     flareEnergy = (
       glowTint * hotspot * 0.3 +
       uBloomTint * bloom +
-      ghosts * vec3(1.0, 0.42, 0.26) * 1.0 +
-      vec3(1.0, 0.38, 0.18) * haloRing * (0.1 + 0.18 * uFlareStar) +
-      mix(glowTint, vec3(1.0), 0.3) * star * 0.45 * uFlareStar
+      artifacts
     ) * uFlareAmount;
   }
 
@@ -508,6 +520,7 @@ void main() {
     "uField",
     "uFlare",
     "uFlareAmount",
+    "uFlareArtifacts",
     "uFlarePos",
     "uFlareRad",
     "uFlareRays",
@@ -531,7 +544,8 @@ void main() {
 
   /*
    * Settings. The first block is Solaris' `Sky` props with their defaults and
-   * ranges; the second block replaces its React `composition` box.
+   * ranges; the second block replaces its React `composition` box; the third is
+   * this port's own.
    */
   const DEFAULTS = {
     cloudStreaks: 0, // thin cloud striations across the low disc, 0-1
@@ -556,6 +570,10 @@ void main() {
     sunX: 0.5, // sun position across the canvas, 0 (left) - 1 (right)
     sunY: 0.5, // sun position down the canvas, 0 (top) - 1 (bottom)
     frame: 0, // CSS px that `sunScale` is measured against; 0 = shorter canvas side
+
+    // Not in Solaris. What the lens adds to the flare (rays, aperture star, halo ring, ghosts), 0-1:
+    // 1 is Solaris' flare, 0 keeps only its glow around the sun.
+    flareArtifacts: 1,
   };
 
   const RANGES = {
@@ -582,6 +600,7 @@ void main() {
     sunX: [-1, 2],
     sunY: [-1, 2],
     frame: [0, 16384],
+    flareArtifacts: [0, 1],
   };
 
   /*
@@ -823,6 +842,7 @@ void main() {
       gl.uniform1f(u.uExposure, settings.exposure);
       gl.uniform1f(u.uField, settings.field);
       gl.uniform1f(u.uFlare, settings.flare);
+      gl.uniform1f(u.uFlareArtifacts, settings.flareArtifacts);
       gl.uniform1f(u.uFlareRays, settings.flareRays);
       gl.uniform1f(u.uFlareStar, settings.flareStar);
       gl.uniform1f(u.uGlare, settings.glare);

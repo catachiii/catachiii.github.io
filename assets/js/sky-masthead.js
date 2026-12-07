@@ -7,7 +7,6 @@
 //   - page load   the sun rises into place (once per visit, not on every page)
 //   - theme       toggling light/dark plays the day between the two looks
 //   - scroll      the sun sinks as the masthead scrolls away
-//   - pointer     the lens-flare axis swings toward the cursor
 // At rest nothing is redrawn, and prefers-reduced-motion gets a still image.
 (function () {
   "use strict";
@@ -29,15 +28,12 @@
       haze: 0.6,
       ozone: 1,
       flare: 0.15,
-      flareAngle: -107,
-      flareRays: 0.42,
-      flareStar: 0.25,
       saturation: 1.4,
       sunElevation: 12,
       sunScale: 0.2,
       sunTop: 150,
     },
-    // Dusk: a small sharp sun and its lens flare on a dark indigo plate. The lower the sun, the
+    // Dusk: a small sharp sun in a soft warm glow on a dark indigo plate. The lower the sun, the
     // bigger and brighter the dome of glow above it, which sits right behind the nav links: at 8
     // degrees (with the scrim in _base.scss) they stay readable.
     dark: {
@@ -47,9 +43,6 @@
       haze: 0.55,
       ozone: 0.69,
       flare: 0.35,
-      flareAngle: -107,
-      flareRays: 0.42,
-      flareStar: 0.25,
       saturation: 0.9,
       sunElevation: 8,
       sunScale: 0.02,
@@ -63,14 +56,12 @@
 
   const FRAME = 460; // CSS px that sunScale is measured against: fixes the field of view on every screen
   const STIFFNESS = 3.2; // spring frequency in rad/s; a change settles in about 2 s
-  const POINTER_STIFFNESS = 3.6;
   // The brightness leads the rest of a change. On a theme switch the page's text flips within
   // 0.4 s, and this keeps it from sitting on a sky that is still lit for the other theme.
   const LEAD = { exposure: 1.9, glare: 1.9 };
   const KEYS = Object.keys(LOOKS.light);
 
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
-  const finePointer = window.matchMedia("(hover: hover) and (pointer: fine)");
 
   function theme() {
     return document.documentElement.getAttribute("data-theme") === "dark" ? "dark" : "light";
@@ -99,7 +90,6 @@
   }
 
   let scrollProgress = 0;
-  let pointerAngle = null; // degrees, y up; null while the pointer is away
   // The sunrise plays on the first page of a visit; later pages open with the sun already up.
   const RISEN_KEY = "sky-risen";
   function hasRisen() {
@@ -118,7 +108,6 @@
     goal.sunElevation += SCROLL.sunElevation * scrollProgress + RISE.sunElevation * riseAmount;
     goal.sunTop += SCROLL.sunTop * scrollProgress + RISE.sunTop * riseAmount;
     goal.exposure *= (1 + SCROLL.exposure * scrollProgress) * (1 + RISE.exposure * riseAmount);
-    if (pointerAngle !== null) goal.flareAngle = pointerAngle;
     return goal;
   }
 
@@ -127,15 +116,12 @@
   const velocity = {};
   for (const key of KEYS) velocity[key] = 0;
 
-  function wrapDegrees(angle) {
-    return ((((angle + 180) % 360) + 360) % 360) - 180;
-  }
-
   function settings() {
     const height = host.getBoundingClientRect().height || 1;
-    const out = { sunX: sunLeft(), sunY: value.sunTop / height, frame: FRAME, seeingAmount: 0 };
+    // flareArtifacts 0: of the lens flare only the glow around the sun is kept, without its rays,
+    // aperture star, halo ring and ghosts (see sky.js).
+    const out = { sunX: sunLeft(), sunY: value.sunTop / height, frame: FRAME, seeingAmount: 0, flareArtifacts: 0 };
     for (const key of KEYS) if (key !== "sunTop") out[key] = value[key];
-    out.flareAngle = wrapDegrees(value.flareAngle);
     return out;
   }
 
@@ -167,22 +153,21 @@
     const goal = target();
     let moving = false;
     for (const key of KEYS) {
-      // The flare axis takes the short way round.
-      const delta = key === "flareAngle" ? wrapDegrees(goal[key] - value[key]) : goal[key] - value[key];
+      const delta = goal[key] - value[key];
       if (reducedMotion.matches) {
         value[key] += delta;
         velocity[key] = 0;
         continue;
       }
       // Critically damped spring, semi-implicit Euler.
-      const w = key === "flareAngle" ? POINTER_STIFFNESS : STIFFNESS * (LEAD[key] || 1);
+      const w = STIFFNESS * (LEAD[key] || 1);
       velocity[key] += (w * w * delta - 2 * w * velocity[key]) * dt;
       value[key] += velocity[key] * dt;
       const scale = 1e-3 * Math.max(Math.abs(goal[key]), 1);
       if (Math.abs(delta) > scale || Math.abs(velocity[key]) > scale) {
         moving = true;
       } else {
-        value[key] = key === "flareAngle" ? value[key] + delta : goal[key];
+        value[key] = goal[key];
         velocity[key] = 0;
       }
     }
@@ -208,21 +193,6 @@
   }
   window.addEventListener("scroll", onScroll, { passive: true });
   onScroll();
-
-  function onPointerMove(event) {
-    if (!visible || !finePointer.matches || reducedMotion.matches) return;
-    const bounds = host.getBoundingClientRect();
-    const dx = event.clientX - (bounds.left + sunLeft() * bounds.width);
-    const dy = bounds.top + value.sunTop - event.clientY; // y up
-    if (dx * dx + dy * dy < 24 * 24) return; // no direction to speak of on top of the sun
-    pointerAngle = (Math.atan2(dy, dx) * 180) / Math.PI;
-    wake();
-  }
-  window.addEventListener("pointermove", onPointerMove, { passive: true });
-  document.documentElement.addEventListener("pointerleave", function () {
-    pointerAngle = null;
-    wake();
-  });
 
   window.addEventListener("resize", wake);
   reducedMotion.addEventListener("change", wake);
