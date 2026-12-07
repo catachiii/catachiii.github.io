@@ -35,7 +35,7 @@ hr {
 }
 
 // Typography: all text is set in EB Garamond (loaded with the other Google Fonts in _config.yml).
-// The exceptions are the name (.name-wordmark below), code and the icon fonts.
+// The exceptions are code and the icon fonts (the Chinese name is an image, see .chinese-name below).
 html {
   // Garamond's letters are small for their point size: 18px reads about like the 16px Roboto it replaced.
   font-size: 112.5%;
@@ -47,11 +47,16 @@ body {
   font-weight: 400;
 }
 
-// The English name, set in Permanent Marker: the title of the about page and the navbar brand on
+// The English name, set in EB Garamond Medium: the title of the about page and the navbar brand on
 // every other page.
 .name-wordmark {
-  font-family: "Permanent Marker", "EB Garamond", Georgia, serif;
-  font-weight: 400;
+  font-family: "EB Garamond", Georgia, "Times New Roman", serif;
+  font-weight: 500;
+}
+
+// As the title of the about page it is 45px (sizes are in rem, and the root is 18px).
+.post-title.name-wordmark {
+  font-size: 2.5rem;
 }
 
 // Glass. One material shared by the portrait on the about page, the cards of the cv, the
