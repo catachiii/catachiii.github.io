@@ -1,206 +1,194 @@
-// Sky masthead: one sun behind the top of every page (see sky.js for the
-// renderer). The light theme is a hazy morning, the dark theme is dusk, and the
-// sun sits above the portrait on the about page, at the same spot elsewhere.
-//
-// Every light parameter (exposure, flare, glare, sun elevation, ...) runs
-// through a critically damped spring, so the light never snaps:
-//   - page load   the sun rises into place (once per visit, not on every page)
-//   - theme       toggling light/dark plays the day between the two looks
-//   - scroll      the sun sinks as the masthead scrolls away
-// At rest nothing is redrawn, and prefers-reduced-motion gets a still image.
+// Wash masthead. Over the wash at the top of a page the navbar is see-through (`has-sky`, a class
+// the page's <body> has from the start, see _layouts/default.liquid); this script makes it solid
+// again once content scrolls under it (`sky-scrolled`). The wash itself is drawn by wash.js.
 (function () {
   "use strict";
 
-  const host = document.getElementById("sky-masthead");
-  if (!host || !window.SolarisSky) return;
-  const canvas = host.querySelector("canvas");
+  if (!document.getElementById("sky-masthead")) return;
 
-  // Looks ------------------------------------------------------------------
-  // The names are Solaris' Sky settings (try values at
-  // https://solaris.cuvii.dev/sky/), plus `sunTop`: px from the top of the page
-  // to the sun. Both looks must list the same keys.
-  const LOOKS = {
-    // Hazy morning: a big soft sun in an overexposed, glare-washed sky.
-    light: {
-      field: 1,
-      exposure: 8,
-      glare: 2,
-      haze: 0.6,
-      ozone: 1,
-      flare: 0.15,
-      saturation: 1.4,
-      sunElevation: 12,
-      sunScale: 0.2,
-      sunTop: 150,
-    },
-    // Dusk: a small sharp sun in a soft warm glow on a dark indigo plate. The lower the sun, the
-    // bigger and brighter the dome of glow above it, which sits right behind the nav links: at 8
-    // degrees (with the scrim in _base.scss) they stay readable.
-    dark: {
-      field: 0,
-      exposure: 1.7,
-      glare: 0.5,
-      haze: 0.55,
-      ozone: 0.69,
-      flare: 0.35,
-      saturation: 0.9,
-      sunElevation: 8,
-      sunScale: 0.02,
-      sunTop: 150,
-    },
-  };
-  // What scrolling the masthead fully away adds to the current look.
-  const SCROLL = { sunElevation: -4, sunTop: 70, exposure: -0.25 /* fraction */ };
-  // Where the sun starts from when the page loads.
-  const RISE = { sunElevation: -3, sunTop: 60, exposure: -0.5 /* fraction */ };
+  function onScroll() {
+    document.body.classList.toggle("sky-scrolled", window.scrollY > 8);
+  }
+  window.addEventListener("scroll", onScroll, { passive: true });
+  onScroll();
+})();
 
-  const FRAME = 460; // CSS px that sunScale is measured against: fixes the field of view on every screen
-  const STIFFNESS = 3.2; // spring frequency in rad/s; a change settles in about 2 s
-  // The brightness leads the rest of a change. On a theme switch the page's text flips within
-  // 0.4 s, and this keeps it from sitting on a sky that is still lit for the other theme.
-  const LEAD = { exposure: 1.9, glare: 1.9 };
-  const KEYS = Object.keys(LOOKS.light);
+// Places (the photographs at the foot of the page, _includes/places.liquid): the rows drift and can
+// be dragged, and a click zooms a picture.
+(function () {
+  "use strict";
 
+  const places = document.querySelector(".places");
+  if (!places) return;
+
+  // Zoom ---------------------------------------------------------------------
+  // The pictures get a medium-zoom of their own rather than the site-wide one (zoom.js), because a
+  // photograph wants a margin that keeps it clear of the fixed navbar.
+  function background() {
+    // The page colour, slightly see-through (as in zoom.js).
+    return getComputedStyle(document.documentElement).getPropertyValue("--global-bg-color").trim() + "ee";
+  }
+  if (typeof window.mediumZoom === "function") {
+    const zoom = window.mediumZoom(".places-tile img", { margin: 72, background: background() });
+    new MutationObserver(() => zoom.update({ background: background() })).observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ["data-theme"],
+    });
+  }
+
+  // The rows -------------------------------------------------------------------
+  // Each row drifts on its own and can be dragged. A row has one speed: while it is held, the
+  // pointer sets it; let go, and it coasts, easing back to its drift (or to a stop, while the
+  // pointer rests on it or a picture is zoomed). The CSS animation only serves without this script.
+  const DRIFT = 22; // px per second
+  const EASE = 0.9; // seconds for the speed to settle
+  const SLOP = 6; // px a press may move and still be a click
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 
-  function theme() {
-    return document.documentElement.getAttribute("data-theme") === "dark" ? "dark" : "light";
-  }
+  const rows = Array.from(places.querySelectorAll(".places-row")).map(function (element) {
+    const row = {
+      element,
+      track: element.querySelector(".places-track"),
+      set: element.querySelector(".places-set"),
+      direction: element.classList.contains("reverse") ? 1 : -1,
+      period: 0, // the length of one set of pictures: the row repeats after it
+      offset: 0,
+      speed: 0,
+      hovered: false,
+      pointer: null, // the pointer holding the row
+      grabX: 0,
+      grabOffset: 0,
+      lastX: 0,
+      lastTime: 0,
+      dragged: false,
+    };
+    element.classList.add("is-driven");
 
-  // The sun sits above the portrait while it floats beside the text. Pages without a portrait
-  // put it where the portrait would be (the right 30% of the content column, see .profile in
-  // _base.scss), so the sun does not jump when moving from page to page.
-  function sunLeft() {
-    const bounds = host.getBoundingClientRect();
-    if (bounds.width <= 0) return 0.72;
-    const portrait = document.querySelector(".profile");
-    if (portrait) {
-      const rect = portrait.getBoundingClientRect();
-      if (rect.width > 0 && rect.width < bounds.width * 0.6) return (rect.left + rect.width / 2 - bounds.left) / bounds.width;
-      return 0.72;
-    }
-    const column = document.querySelector('.container[role="main"]');
-    if (column && bounds.width >= 576) {
-      const rect = column.getBoundingClientRect();
-      const padding = parseFloat(getComputedStyle(column).paddingRight) || 0;
-      const inner = rect.width - 2 * padding;
-      if (inner > 0) return (rect.right - padding - inner * 0.15 - bounds.left) / bounds.width;
-    }
-    return 0.72;
-  }
-
-  let scrollProgress = 0;
-  // The sunrise plays on the first page of a visit; later pages open with the sun already up.
-  const RISEN_KEY = "sky-risen";
-  function hasRisen() {
-    try {
-      return sessionStorage.getItem(RISEN_KEY) === "1";
-    } catch (error) {
-      return false;
-    }
-  }
-  let riseAmount = reducedMotion.matches || hasRisen() ? 0 : 1; // 1 at load, released to 0 on the first frame
-
-  function target() {
-    const look = LOOKS[theme()];
-    const goal = {};
-    for (const key of KEYS) goal[key] = look[key];
-    goal.sunElevation += SCROLL.sunElevation * scrollProgress + RISE.sunElevation * riseAmount;
-    goal.sunTop += SCROLL.sunTop * scrollProgress + RISE.sunTop * riseAmount;
-    goal.exposure *= (1 + SCROLL.exposure * scrollProgress) * (1 + RISE.exposure * riseAmount);
-    return goal;
-  }
-
-  // Springs ----------------------------------------------------------------
-  const value = target();
-  const velocity = {};
-  for (const key of KEYS) velocity[key] = 0;
-
-  function settings() {
-    const height = host.getBoundingClientRect().height || 1;
-    // flareArtifacts 0: of the lens flare only the glow around the sun is kept, without its rays,
-    // aperture star, halo ring and ghosts (see sky.js).
-    const out = { sunX: sunLeft(), sunY: value.sunTop / height, frame: FRAME, seeingAmount: 0, flareArtifacts: 0 };
-    for (const key of KEYS) if (key !== "sunTop") out[key] = value[key];
-    return out;
-  }
-
-  const sky = window.SolarisSky.create(canvas, {
-    settings: settings(),
-    stillGrain: true,
-    onFirstFrame() {
-      // Only now does the page commit to the sky (see #sky-masthead in _base.scss).
-      document.body.classList.add("has-sky");
-      riseAmount = 0;
-      try {
-        sessionStorage.setItem(RISEN_KEY, "1");
-      } catch (error) {
-        // Storage is blocked: the sunrise simply plays on every page.
-      }
+    element.addEventListener("pointerenter", function () {
+      row.hovered = true;
+    });
+    element.addEventListener("pointerleave", function () {
+      row.hovered = false;
       wake();
-    },
+    });
+    element.addEventListener("pointerdown", function (event) {
+      if (event.button !== 0 || row.pointer !== null) return;
+      row.pointer = event.pointerId;
+      row.grabX = row.lastX = event.clientX;
+      row.grabOffset = row.offset;
+      row.lastTime = event.timeStamp;
+      row.dragged = false;
+      row.speed = 0;
+    });
+    element.addEventListener("pointermove", function (event) {
+      if (event.pointerId !== row.pointer) return;
+      if (!row.dragged) {
+        if (Math.abs(event.clientX - row.grabX) < SLOP) return;
+        // Only now is it a drag: capturing earlier would take the click away from the picture.
+        row.dragged = true;
+        element.setPointerCapture(event.pointerId);
+        element.classList.add("is-dragging");
+      }
+      row.offset = row.grabOffset + event.clientX - row.grabX;
+      const dt = (event.timeStamp - row.lastTime) / 1000;
+      if (dt > 0) row.speed = 0.7 * ((event.clientX - row.lastX) / dt) + 0.3 * row.speed;
+      row.lastX = event.clientX;
+      row.lastTime = event.timeStamp;
+      wake();
+    });
+    function release(event) {
+      if (event.pointerId !== row.pointer) return;
+      // A pointer held still before it lets go does not fling the row.
+      if (event.timeStamp - row.lastTime > 80) row.speed = 0;
+      row.pointer = null;
+      element.classList.remove("is-dragging");
+      wake();
+    }
+    element.addEventListener("pointerup", release);
+    element.addEventListener("pointercancel", release);
+    // The click that ends a drag is not a click on a picture.
+    element.addEventListener(
+      "click",
+      function (event) {
+        if (!row.dragged) return;
+        event.preventDefault();
+        event.stopPropagation();
+        row.dragged = false;
+      },
+      true,
+    );
+    element.addEventListener("dragstart", (event) => event.preventDefault());
+    return row;
   });
-  if (!sky) return; // no WebGL2: the page keeps its plain background
 
+  let zoomed = false;
+  let visible = true;
   let frameId = 0;
   let last = 0;
-  let visible = true;
+
+  function measure() {
+    for (const row of rows) {
+      const period = row.set.getBoundingClientRect().width;
+      // The pictures change size with the window: keep the same one in place.
+      if (row.period > 0 && period > 0) row.offset *= period / row.period;
+      row.period = period;
+    }
+  }
 
   function step(now) {
     frameId = 0;
     const dt = Math.min(Math.max((now - last) / 1000, 0), 0.05);
     last = now;
-    const goal = target();
     let moving = false;
-    for (const key of KEYS) {
-      const delta = goal[key] - value[key];
-      if (reducedMotion.matches) {
-        value[key] += delta;
-        velocity[key] = 0;
-        continue;
-      }
-      // Critically damped spring, semi-implicit Euler.
-      const w = STIFFNESS * (LEAD[key] || 1);
-      velocity[key] += (w * w * delta - 2 * w * velocity[key]) * dt;
-      value[key] += velocity[key] * dt;
-      const scale = 1e-3 * Math.max(Math.abs(goal[key]), 1);
-      if (Math.abs(delta) > scale || Math.abs(velocity[key]) > scale) {
-        moving = true;
+    for (const row of rows) {
+      if (row.pointer === null || !row.dragged) {
+        const held = row.pointer !== null; // pressed, not yet dragged
+        const goal = held || row.hovered || zoomed || reducedMotion.matches ? 0 : row.direction * DRIFT;
+        row.speed += (goal - row.speed) * (1 - Math.exp(-dt / EASE));
+        if (Math.abs(row.speed - goal) < 0.5) row.speed = goal;
+        row.offset += row.speed * dt;
+        if (row.speed !== 0) moving = true;
       } else {
-        value[key] = goal[key];
-        velocity[key] = 0;
+        moving = true;
+      }
+      if (row.period > 0) {
+        const x = ((row.offset % row.period) - row.period) % row.period; // always within one set to the left
+        row.track.style.transform = "translate3d(" + x.toFixed(2) + "px,0,0)";
       }
     }
-    sky.set(settings());
+    // At rest, or off screen, nothing runs.
     if (moving && visible) frameId = requestAnimationFrame(step);
   }
-
   function wake() {
     if (frameId || !visible) return;
     last = performance.now();
     frameId = requestAnimationFrame(step);
   }
 
-  // Drivers ----------------------------------------------------------------
-  new MutationObserver(wake).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
-
-  function onScroll() {
-    const height = host.getBoundingClientRect().height || 1;
-    scrollProgress = Math.min(Math.max(window.scrollY / height, 0), 1);
-    // The navbar is see-through over the sky and solid once content slides under it.
-    document.body.classList.toggle("sky-scrolled", window.scrollY > 8);
+  measure();
+  window.addEventListener("resize", function () {
+    measure();
     wake();
-  }
-  window.addEventListener("scroll", onScroll, { passive: true });
-  onScroll();
-
-  window.addEventListener("resize", wake);
+  });
   reducedMotion.addEventListener("change", wake);
-
   if (typeof IntersectionObserver === "function") {
     new IntersectionObserver(function (entries) {
       visible = entries.some((entry) => entry.isIntersecting);
-      if (visible) wake();
-    }).observe(host);
+      wake();
+    }).observe(places);
   }
+  wake();
+
+  // The rows stop while a picture is zoomed, so it returns to where it was taken from.
+  // medium-zoom announces opening and closing with events on the picture that do not bubble,
+  // hence the capturing listeners.
+  places.addEventListener("medium-zoom:open", () => (zoomed = true), true);
+  places.addEventListener(
+    "medium-zoom:closed",
+    function () {
+      zoomed = false;
+      wake();
+    },
+    true,
+  );
 })();

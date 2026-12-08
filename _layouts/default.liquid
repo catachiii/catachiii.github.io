@@ -16,10 +16,19 @@
   </head>
 
   <!-- Body -->
-  <body class="{% if site.navbar_fixed %}fixed-top-nav{% endif %} {% unless site.footer_fixed %}sticky-bottom-footer{% endunless %}">
+  {% comment %}
+    `has-sky`: the page has a wash behind its top, so the navbar is see-through there (_base.scss).
+    `onpageswap` / `onpageshow`: `is-leaving` marks the page as the one being left when a link to
+    another page of the site is followed (see "Page to page" in _base.scss).
+  {% endcomment %}
+  <body
+    class="{% if site.navbar_fixed %}fixed-top-nav{% endif %} {% unless site.footer_fixed %}sticky-bottom-footer{% endunless %}{% if site.sky_masthead.enabled and page.sky != false %} has-sky{% endif %}"
+    onpageswap="document.documentElement.classList.add('is-leaving')"
+    onpageshow="document.documentElement.classList.remove('is-leaving')"
+  >
     {% if site.sky_masthead.enabled and page.sky != false %}
-      <!-- Sky masthead: a WebGL sky behind the top of the page (assets/js/sky-masthead.js) -->
-      <div id="sky-masthead" aria-hidden="true"><canvas></canvas></div>
+      <!-- Wash masthead: soft washes of colour behind the top of the page (.sky-wash in _base.scss) -->
+      {% include wash.liquid id='sky-masthead' %}
     {% endif %}
     {% if site.cursor_follower.enabled %}
       <!-- Cursor-follower background decoration -->
@@ -57,7 +66,16 @@
     </div>
 
     <!-- Footer -->
-    {% include footer.liquid %}
+    {% if site.sky_masthead.enabled and page.sky != false %}
+      <!-- The foot of the page: Jin's photographs and the footer, on the same washes as the top -->
+      <div class="page-foot">
+        {% include wash.liquid id='sky-foot' %}
+        {% include places.liquid %}
+        {% include footer.liquid %}
+      </div>
+    {% else %}
+      {% include footer.liquid %}
+    {% endif %}
 
     <!-- JavaScripts -->
     {% include scripts.liquid %}

@@ -336,9 +336,9 @@
 {% endif %}
 
 {% if site.sky_masthead.enabled and page.sky != false %}
-  <!-- Sky masthead -->
-  <script defer src="{{ '/assets/js/sky.js' | relative_url | bust_file_cache }}"></script>
+  <!-- Wash masthead and the photographs at the foot of the page -->
   <script defer src="{{ '/assets/js/sky-masthead.js' | relative_url | bust_file_cache }}"></script>
+  <script defer src="{{ '/assets/js/wash.js' | relative_url | bust_file_cache }}"></script>
 {% endif %}
 
 {% if site.cursor_follower.enabled %}

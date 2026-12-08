@@ -28,11 +28,12 @@ back_to_top: true # set to false to disable the back to top button
 cursor_follower:
   enabled: true # set to false to disable the animated background
 
-# sky masthead: a WebGL sun and sky behind the top of every page, a hazy morning in the
-# light theme and dusk in the dark theme (looks are set in assets/js/sky-masthead.js).
+# sky masthead: flowing washes of colour behind the top and the foot of every page, in the colours
+# of one of the photographs in assets/img/places/, picked at random for every visit (assets/js/wash.js,
+# .sky-wash in _sass/_base.scss), and at the foot those photographs themselves (_includes/places.liquid).
 # A single page can opt out with `sky: false` in its front matter.
 sky_masthead:
-  enabled: true # set to false to remove the sky everywhere
+  enabled: true # set to false to remove the washes and the photographs everywhere
 
 # -----------------------------------------------------------------------------
 # Theme
@@ -182,6 +183,7 @@ kramdown:
 # Includes & excludes
 include: ["_pages", "_scripts"]
 exclude:
+  - assets/img/swiss_chongqing/ # full-size originals of the photographs in assets/img/places/ (not published)
   - bin/
   - CONTRIBUTING.md
   - CUSTOMIZE.md

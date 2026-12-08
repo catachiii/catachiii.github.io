@@ -1,0 +1,53 @@
+{% comment %}
+  Places: two slowly drifting rows of Jin's photographs at the foot of the page, one row per folder in
+  assets/img/places/ (styled by .places in _base.scss). A row shows every .jpg of its folder in
+  file-name order, so adding, removing or renaming files there is all it takes to change it. Keep the
+  files web-sized (about 2048 px on the long side): the build makes the smaller WebP copies from them.
+  The rows can be dragged and a click zooms a picture (sky-masthead.js), which is why each <img>
+  carries `data-zoom-src`. The colours of the page's washes come from one of these pictures (wash.js).
+{% endcomment %}
+{% assign places = 'switzerland,chongqing' | split: ',' %}
+<section class="places" aria-label="Photographs of Switzerland and Chongqing">
+  {% for place in places %}
+    {% assign folder = '/assets/img/places/' | append: place | append: '/' %}
+    {% assign shots = site.static_files | where_exp: 'file', 'file.path contains folder' | where: 'extname', '.jpg' | sort: 'path' %}
+    {% if shots.size > 0 %}
+      {% comment %} Enough copies of the set that the row still covers a very wide screen while it loops. {% endcomment %}
+      {% assign copies = 12 | divided_by: shots.size | plus: 2 %}
+      <div class="container">
+        <p class="places-label">{{ place | capitalize }}</p>
+      </div>
+      <div class="places-row{% cycle '', ' reverse' %}">
+        <div class="places-track" style="--count: {{ shots.size }}; --copies: {{ copies }}">
+          {% for copy in (1..copies) %}
+            <ul class="places-set" {% unless forloop.first %}aria-hidden="true"{% endunless %}>
+              {% for shot in shots %}
+                {% assign base = shot.path | remove: shot.extname | relative_url %}
+                <li class="places-tile">
+                  <picture>
+                    <source
+                      type="image/webp"
+                      srcset="{{ base }}-480.webp 480w, {{ base }}-800.webp 800w"
+                      sizes="(min-width: 1334px) 300px, (min-width: 800px) 22.5vw, 180px"
+                    >
+                    <img
+                      src="{{ shot.path | relative_url }}"
+                      alt="{{ place | capitalize }}, photograph by {{ site.first_name }} {{ site.last_name }}"
+                      width="3"
+                      height="2"
+                      loading="lazy"
+                      decoding="async"
+                      draggable="false"
+                      data-place="{{ place }}"
+                      data-zoom-src="{{ base }}-1400.webp"
+                    >
+                  </picture>
+                </li>
+              {% endfor %}
+            </ul>
+          {% endfor %}
+        </div>
+      </div>
+    {% endif %}
+  {% endfor %}
+</section>

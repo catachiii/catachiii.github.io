@@ -1,0 +1,29 @@
+{% comment %}
+  A colour wash, styled by .sky-wash in _base.scss: a canvas on which assets/js/wash.js lets the
+  colours of one of Jin's photographs flow, under a print grain. The three spans are plain CSS
+  washes, shown instead when there is no JavaScript or no WebGL.
+  `id` is "sky-masthead" (behind the top of the page) or "sky-foot" (behind its foot).
+
+  The script: coming from another page of the site, the wash is shown at once as it was left there
+  (a still that wash.js kept in sessionStorage as that page was left), so that it is on the page's
+  first paint. The canvas takes over from it as soon as wash.js runs.
+{% endcomment %}
+<div id="{{ include.id }}" class="sky-wash" aria-hidden="true">
+  <canvas></canvas>
+  <span class="wash wash-1"></span>
+  <span class="wash wash-2"></span>
+  <span class="wash wash-3"></span>
+  <span class="wash-grain"></span>
+</div>
+<script>
+  (function (host) {
+    try {
+      var entry = performance.getEntriesByType("navigation")[0];
+      var still = JSON.parse(sessionStorage.getItem("wash-still"));
+      var theme = document.documentElement.getAttribute("data-theme") === "dark" ? "dark" : "light";
+      if (still && still[host.id] && still.theme === theme && !(entry && entry.type === "reload")) {
+        host.style.backgroundImage = "url(" + still[host.id] + ")";
+      }
+    } catch (error) {}
+  })(document.currentScript.previousElementSibling);
+</script>

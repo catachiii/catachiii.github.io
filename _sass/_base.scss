@@ -35,7 +35,7 @@ hr {
 }
 
 // Typography: all text is set in EB Garamond (loaded with the other Google Fonts in _config.yml).
-// The exceptions are code and the icon fonts (the Chinese name is an image, see .chinese-name below).
+// The exceptions are code, the icon fonts and the Chinese name (see .chinese-name below).
 html {
   // Garamond's letters are small for their point size: 18px reads about like the 16px Roboto it replaced.
   font-size: 112.5%;
@@ -60,9 +60,32 @@ body {
 }
 
 // Glass. One material shared by the portrait on the about page, the cards of the cv, the
-// publication thumbnails and the "older news" cue (mixins, so they are defined before any use): a pane
-// that lets the sky and the page show through (frosted in the light theme, smoked in the dark one),
-// with a hairline rim that is brightest at the top, the edge the sun of the sky masthead lights.
+// publication thumbnails and buttons, the photographs at the foot of the page and the "older news"
+// cue (mixins, so they are defined before any use): a pane with a hairline rim that is brightest at
+// the top.
+//
+// A pane has no colours of its own: wash.js takes them from what is behind it (see "Glass" there,
+// which also lists the panes). Its rim is a hairline in tones of the colour behind each point of
+// its edge (`--glass-rim-flow`), which changes as a wash flows past and is quiet on the plain page.
+// Its sheen and its shadow are made of two colours, `--glass-light` and `--glass-shade` (each as
+// "r, g, b"). Without the script a pane keeps the values below, the ones of the plain page, and a
+// rim simply lit from above.
+:root {
+  --glass-light: 255, 255, 255;
+  --glass-shade: 72, 72, 72;
+}
+
+html[data-theme="dark"] {
+  --glass-light: 212, 212, 213;
+  --glass-shade: 0, 0, 0;
+}
+
+$glass-shadow-day:
+  0 22px 44px -22px rgba(var(--glass-shade), 0.42),
+  0 2px 8px rgba(var(--glass-shade), 0.08);
+$glass-shadow-night: 0 22px 44px -22px rgba(var(--glass-shade), 0.7);
+
+// The shape of a pane and its rim.
 @mixin glass-pane {
   position: relative;
   border: 0;
@@ -74,7 +97,11 @@ body {
     inset: 0;
     border-radius: inherit;
     padding: 1.5px;
-    background: radial-gradient(var(--glass-rim-shape, 120% 70%) at 50% 0%, var(--glass-rim), var(--glass-rim-soft) 45%, var(--glass-rim-faint) 80%);
+    // The flowing line that wash.js draws for the pane, or else a plain one, lit from above.
+    background: var(
+      --glass-rim-flow,
+      radial-gradient(var(--glass-rim-shape, 120% 70%) at 50% 0%, var(--glass-rim), var(--glass-rim-soft) 45%, var(--glass-rim-faint) 80%)
+    );
     -webkit-mask:
       linear-gradient(#000 0 0) content-box,
       linear-gradient(#000 0 0);
@@ -87,32 +114,50 @@ body {
   }
 }
 
+// A pane one can see through: frosted in the light theme...
 @mixin glass-frosted {
-  --glass-rim: rgba(255, 255, 255, 1);
-  --glass-rim-soft: rgba(255, 255, 255, 0.7);
-  --glass-rim-faint: rgba(190, 170, 130, 0.28);
-  // Milky at the top where the sun is, clearer in the middle, with a little light pooling at the foot.
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.5) 0%, rgba(255, 255, 255, 0.16) 45%, rgba(255, 255, 255, 0.3) 100%);
+  --glass-rim: rgba(var(--glass-light), 1);
+  --glass-rim-soft: rgba(var(--glass-light), 0.7);
+  --glass-rim-faint: rgba(var(--glass-shade), 0.2);
+  // Milky at the top, clearer in the middle, with a little light pooling at the foot.
+  background: linear-gradient(180deg, rgba(var(--glass-light), 0.5) 0%, rgba(var(--glass-light), 0.16) 45%, rgba(var(--glass-light), 0.3) 100%);
   -webkit-backdrop-filter: blur(14px) saturate(1.6);
   backdrop-filter: blur(14px) saturate(1.6);
   box-shadow:
-    0 22px 44px -22px rgba(90, 65, 20, 0.35),
-    0 2px 8px rgba(90, 65, 20, 0.07),
-    inset 0 0 28px rgba(255, 255, 255, 0.45),
-    inset 0 -14px 22px -14px rgba(120, 95, 50, 0.12);
+    $glass-shadow-day,
+    inset 0 0 28px rgba(var(--glass-light), 0.45),
+    inset 0 -14px 22px -14px rgba(var(--glass-shade), 0.12);
 }
 
+// ...and smoked in the dark one: a faint milkiness over whatever is behind.
 @mixin glass-smoked {
-  --glass-rim: rgba(255, 216, 170, 0.95);
-  --glass-rim-soft: rgba(255, 200, 150, 0.3);
-  --glass-rim-faint: rgba(255, 255, 255, 0.07);
-  // A faint milkiness over whatever is behind.
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.09) 0%, rgba(255, 255, 255, 0.025) 45%, rgba(255, 255, 255, 0.05) 100%);
+  --glass-rim: rgba(var(--glass-light), 0.8);
+  --glass-rim-soft: rgba(var(--glass-light), 0.26);
+  --glass-rim-faint: rgba(var(--glass-light), 0.07);
+  background: linear-gradient(180deg, rgba(var(--glass-light), 0.09) 0%, rgba(var(--glass-light), 0.025) 45%, rgba(var(--glass-light), 0.05) 100%);
   -webkit-backdrop-filter: blur(14px) saturate(1.4);
   backdrop-filter: blur(14px) saturate(1.4);
   box-shadow:
-    0 22px 44px -22px rgba(0, 0, 0, 0.7),
-    inset 0 0 28px rgba(255, 255, 255, 0.04);
+    $glass-shadow-night,
+    inset 0 0 28px rgba(var(--glass-light), 0.04);
+}
+
+// A pane that a photograph fills edge to edge (the dark portrait, the publication thumbnails, the
+// photographs at the foot): there is no glass to see through, so only its rim and its shadow are
+// drawn, the same in every place. The pane's corners crop the picture.
+@mixin glass-photo {
+  --glass-rim: rgba(var(--glass-light), 0.9);
+  --glass-rim-soft: rgba(var(--glass-light), 0.35);
+  --glass-rim-faint: rgba(var(--glass-shade), 0.16);
+  overflow: hidden;
+  box-shadow: $glass-shadow-day;
+
+  html[data-theme="dark"] & {
+    --glass-rim: rgba(var(--glass-light), 0.8);
+    --glass-rim-soft: rgba(var(--glass-light), 0.26);
+    --glass-rim-faint: rgba(var(--glass-light), 0.07);
+    box-shadow: $glass-shadow-night;
+  }
 }
 
 // Typing effect (a paragraph marked `{: .typewriter}`, typed out by common.js).
@@ -243,94 +288,344 @@ body {
   }
 }
 
-// Chinese name under the title on the about page. The glyphs are a mask, so they take the text
-// colour: black on the light theme, near-white on the dark one, cross-fading with everything else.
+// Chinese name under the title on the about page: plain text in the reader's own Chinese serif
+// (a Song typeface, the kind that goes with Garamond), the two characters set a little apart.
 .chinese-name {
   display: inline-block;
-  width: 84px;
-  aspect-ratio: 1520 / 792;
-  vertical-align: middle;
-  background-color: var(--global-text-color);
-  -webkit-mask: url("../img/chinese_name.svg") center / contain no-repeat;
-  mask: url("../img/chinese_name.svg") center / contain no-repeat;
+  font-family: "Songti SC", "Noto Serif CJK SC", "Noto Serif SC", "Source Han Serif SC", "Source Han Serif CN", "STSong", "SimSun", serif;
+  font-size: 2.2rem;
+  font-weight: 600;
+  line-height: 2.07rem; // the height the name has always had, so nothing below it moves
+  letter-spacing: 0.25em;
+  margin-right: -0.25em; // the spacing after the last character
+  color: var(--global-text-color);
 }
 
-// Sky masthead: a WebGL sky behind the top of every page, drawn by
-// assets/js/sky.js and driven by assets/js/sky-masthead.js. It is part of the
-// page (not fixed), so it scrolls away with the title, and the mask dissolves it
-// into the page background so the text further down sits on the plain page.
-#sky-masthead {
+// Colour wash. The top of every page (#sky-masthead) and its foot (#sky-foot) sit on soft fields
+// of colour that flow into one another under a print grain. The colours are those of one of Jin's
+// photographs, a different one for every visit (assets/js/wash.js draws them on the canvas). The
+// washes are part of the page (not fixed), and a mask dissolves each into the plain page
+// background. Markup: _includes/wash.liquid.
+$wash-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.3' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 1.1 -.1'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+// An eased fade: a plain two-stop gradient leaves a visible edge where it starts.
+$wash-fade-stops:
+  #000 0%,
+  #000 22%,
+  rgba(0, 0, 0, 0.92) 34%,
+  rgba(0, 0, 0, 0.74) 46%,
+  rgba(0, 0, 0, 0.5) 58%,
+  rgba(0, 0, 0, 0.27) 70%,
+  rgba(0, 0, 0, 0.1) 82%,
+  rgba(0, 0, 0, 0.02) 92%,
+  transparent 100%;
+
+.sky-wash {
+  --wash-1: rgba(196, 206, 238, 0.4);
+  --wash-2: rgba(128, 182, 208, 0.42);
+  --wash-3: rgba(243, 166, 148, 0.3);
   position: absolute;
-  top: 0;
   left: 0;
   right: 0;
-  height: 520px;
   z-index: -1;
+  overflow: hidden;
   pointer-events: none;
-  // An eased fade: a plain two-stop gradient leaves a visible edge where it starts.
-  $sky-fade: linear-gradient(
-    to bottom,
-    #000 0%,
-    #000 22%,
-    rgba(0, 0, 0, 0.92) 34%,
-    rgba(0, 0, 0, 0.74) 46%,
-    rgba(0, 0, 0, 0.5) 58%,
-    rgba(0, 0, 0, 0.27) 70%,
-    rgba(0, 0, 0, 0.1) 82%,
-    rgba(0, 0, 0, 0.02) 92%,
-    transparent 100%
-  );
-  -webkit-mask-image: $sky-fade;
-  mask-image: $sky-fade;
+  // For the still of the page one came from, shown until the canvas has been drawn on.
+  background-size: 100% 100%;
 
-  @media (max-width: 576px) {
-    height: 420px;
+  html[data-theme="dark"] & {
+    --wash-1: rgba(104, 74, 150, 0.3);
+    --wash-2: rgba(64, 84, 168, 0.4);
+    --wash-3: rgba(176, 84, 62, 0.3);
   }
 
   @media print {
     display: none;
   }
 
+  // The flowing wash, drawn small and scaled up. It fades in once wash.js has drawn a first frame.
   canvas {
-    display: block;
+    position: absolute;
+    top: 0;
+    left: 0;
     width: 100%;
     height: 100%;
-    // Hidden until the first frame is drawn; without WebGL2 it simply stays hidden.
     opacity: 0;
     transition: opacity 900ms ease;
   }
 
-  // At dusk the glow above the sun is as bright as the nav links in front of it. This darkens the
-  // very top of the sky toward the plate's own indigo so the links keep their contrast.
-  &::after {
-    content: "";
+  &.is-live:not(.is-fallback) canvas {
+    opacity: 1;
+  }
+
+  // Coming from another page of the site, where the same wash was already flowing: no fade.
+  &.is-resumed canvas {
+    transition: none;
+  }
+
+  // Three plain CSS washes (dawn blue and rose by day, indigo and ember at night): what the page
+  // shows without JavaScript or WebGL. With JavaScript (theme.js has set `data-theme` by the time
+  // the page is painted) they stay hidden unless wash.js gives up (`is-fallback`).
+  .wash {
+    position: absolute;
+    border-radius: 50%;
+    will-change: transform;
+    transition: opacity 900ms ease;
+  }
+
+  html[data-theme] &:not(.is-fallback) .wash {
+    opacity: 0;
+  }
+
+  .wash-1 {
+    background: radial-gradient(closest-side, var(--wash-1), transparent);
+    animation: wash-drift-a 47s ease-in-out infinite alternate-reverse;
+  }
+
+  .wash-2 {
+    background: radial-gradient(closest-side, var(--wash-2), transparent);
+    animation: wash-drift-a 34s ease-in-out infinite alternate;
+  }
+
+  .wash-3 {
+    background: radial-gradient(closest-side, var(--wash-3), transparent);
+    animation: wash-drift-b 41s ease-in-out infinite alternate;
+  }
+
+  // The grain keeps the gradients from banding and gives them the tooth of print.
+  .wash-grain {
     position: absolute;
     top: 0;
-    left: 0;
     right: 0;
-    height: 130px;
-    background: linear-gradient(to bottom, rgba(17, 14, 34, 0.78), rgba(17, 14, 34, 0.52) 40%, rgba(17, 14, 34, 0));
-    opacity: 0;
-    transition: opacity 900ms ease;
+    bottom: 0;
+    left: 0;
+    opacity: 0.22;
+    mix-blend-mode: soft-light;
+    background-image: $wash-grain;
+  }
 
-    html[data-theme="dark"] body.has-sky & {
-      opacity: 1;
+  @media (prefers-reduced-motion: reduce) {
+    .wash {
+      animation: none;
     }
   }
 }
 
-// `has-sky` is set by sky-masthead.js once the first frame is on screen.
-body.has-sky #sky-masthead canvas {
-  // The morning sky is a wash on white paper, so it is thinned a little; dusk is shown as rendered.
-  opacity: 0.75;
-
-  html[data-theme="dark"] & {
-    opacity: 1;
+@keyframes wash-drift-a {
+  from {
+    transform: translate(-5%, -3%) scale(1);
+  }
+  to {
+    transform: translate(6%, 5%) scale(1.12);
   }
 }
 
-// Over the sky the navbar is see-through; it turns solid again once the page is scrolled
-// (`sky-scrolled`) or the collapsed menu is open on a small screen.
+@keyframes wash-drift-b {
+  from {
+    transform: translate(4%, 4%) scale(1.08);
+  }
+  to {
+    transform: translate(-7%, -3%) scale(0.96);
+  }
+}
+
+// Behind the top of the page: the washes hang from above and fade out downward.
+#sky-masthead {
+  top: 0;
+  height: 520px;
+  -webkit-mask-image: linear-gradient(to bottom, $wash-fade-stops);
+  mask-image: linear-gradient(to bottom, $wash-fade-stops);
+
+  @media (max-width: 576px) {
+    height: 420px;
+  }
+
+  .wash-1 {
+    left: -12%;
+    top: -80%;
+    width: 60%;
+    height: 140%;
+  }
+
+  .wash-2 {
+    left: 30%;
+    top: -70%;
+    width: 62%;
+    height: 150%;
+  }
+
+  .wash-3 {
+    left: 62%;
+    top: -38%;
+    width: 56%;
+    height: 120%;
+  }
+}
+
+// Behind the foot of the page (the photographs and the footer, see .page-foot): the same washes
+// rising from below, mirrored, so the page closes the way it opens.
+.page-foot {
+  position: relative;
+  isolation: isolate; // keeps #sky-foot (z-index -1) behind this block's own content only
+}
+
+#sky-foot {
+  top: 0;
+  bottom: 0;
+  -webkit-mask-image: linear-gradient(to top, $wash-fade-stops);
+  mask-image: linear-gradient(to top, $wash-fade-stops);
+
+  .wash-1 {
+    left: 50%;
+    bottom: -70%;
+    width: 62%;
+    height: 130%;
+  }
+
+  .wash-2 {
+    left: 6%;
+    bottom: -62%;
+    width: 64%;
+    height: 130%;
+  }
+
+  .wash-3 {
+    left: -20%;
+    bottom: -34%;
+    width: 56%;
+    height: 100%;
+  }
+}
+
+// Places: two rows of photographs at the foot of every page, Switzerland above and Chongqing below
+// (markup: _includes/places.liquid). The rows drift slowly in opposite directions and can be
+// dragged: sky-masthead.js moves them (`is-driven`), with a release that coasts back into the
+// drift. Without JavaScript the same rows drift as a CSS animation. A row is its set of pictures
+// repeated `--copies` times, and one loop moves it by exactly one set, so it never jumps.
+.places {
+  --tile-height: clamp(126px, 15.5vw, 206px);
+  --tile-gap: 14px;
+  padding-top: 5rem;
+
+  @media print {
+    display: none;
+  }
+}
+
+.places-label {
+  margin: 0 0 0.6rem;
+  padding-left: 38px;
+  // The short rule before the label.
+  background: linear-gradient(currentColor, currentColor) left center / 24px 1px no-repeat;
+  color: var(--global-text-color);
+  font-size: 0.68rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  opacity: 0.72;
+}
+
+.places-row {
+  overflow: hidden;
+  margin-bottom: 0.6rem;
+  padding: 8px 0 36px; // room for the panes' shadows inside the clipped row
+  touch-action: pan-y; // a sideways swipe drags the row, an up or down one scrolls the page
+  // The row has no ends: it fades into the page at both sides.
+  $row-fade: linear-gradient(to right, transparent 0%, #000 7%, #000 93%, transparent 100%);
+  -webkit-mask-image: $row-fade;
+  mask-image: $row-fade;
+
+  &.is-driven {
+    cursor: grab;
+    -webkit-user-select: none;
+    user-select: none;
+
+    img {
+      cursor: grab; // over medium-zoom's zoom-in: a click still zooms, but the row is there to be dragged
+      -webkit-user-drag: none;
+    }
+  }
+
+  &.is-dragging,
+  &.is-dragging img {
+    cursor: grabbing;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    &:not(.is-driven) {
+      overflow-x: auto; // no drift and no script: the row can be scrolled by hand instead
+    }
+  }
+}
+
+.places-track {
+  display: flex;
+  width: max-content;
+  animation: places-drift calc(var(--count) * 14s) linear infinite;
+
+  .places-row.reverse & {
+    animation-direction: reverse;
+  }
+
+  .places-row:hover & {
+    animation-play-state: paused;
+  }
+
+  .places-row.is-driven & {
+    animation: none;
+    will-change: transform;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
+@keyframes places-drift {
+  to {
+    transform: translate3d(calc(-100% / var(--copies)), 0, 0);
+  }
+}
+
+.places-set {
+  display: flex;
+  flex: none;
+  gap: var(--tile-gap);
+  margin: 0;
+  padding: 0 var(--tile-gap) 0 0; // the trailing gap belongs to the set, so every set is equally long
+  list-style: none;
+}
+
+// A tile is a pane of the site's glass (see the mixins at the top) that its photograph fills, like
+// the portrait and the publication thumbnails: the same hairline rim and the same shadow.
+.places-tile {
+  --glass-radius: 1rem;
+  @include glass-pane;
+  @include glass-photo;
+  flex: none;
+  width: calc(var(--tile-height) * 1.5);
+  height: var(--tile-height);
+
+  picture {
+    display: block;
+    height: 100%;
+  }
+
+  img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+}
+
+// A zoomed photograph is a copy of the tile's <img> that medium-zoom appends to <body>. The tile
+// crops its picture to 3:2; the zoomed copy shows the whole frame, whatever its proportions.
+body > img[data-place] {
+  object-fit: contain;
+}
+
+// Over the wash the navbar is see-through (`has-sky`, a class of <body> on every page that has a
+// wash); it turns solid again once the page is scrolled (`sky-scrolled`, set by sky-masthead.js) or
+// the collapsed menu is open on a small screen.
 #sky-masthead ~ header .navbar {
   transition:
     background-color 300ms ease,
@@ -554,24 +849,20 @@ ul.task-list input[type="checkbox"] {
   .profile-image-light,
   .profile-image-dark {
     @include glass-pane;
-    overflow: hidden; // the pane's corners crop the figure
   }
 
   .profile-image-light {
     @include glass-frosted;
+    overflow: hidden; // the pane's corners crop the figure
 
     img {
       // The person stands in front of the glass.
-      filter: drop-shadow(0 10px 18px rgba(60, 45, 20, 0.2));
+      filter: drop-shadow(0 10px 18px rgba(var(--glass-shade), 0.22));
     }
   }
 
   .profile-image-dark {
-    // The rim and the shadow of smoked glass, without the glass itself: the photograph covers it.
-    --glass-rim: rgba(255, 216, 170, 0.95);
-    --glass-rim-soft: rgba(255, 200, 150, 0.3);
-    --glass-rim-faint: rgba(255, 255, 255, 0.07);
-    box-shadow: 0 22px 44px -22px rgba(0, 0, 0, 0.7);
+    @include glass-photo;
   }
 }
 
@@ -1130,27 +1421,13 @@ footer.sticky-bottom {
     li {
       margin-bottom: 1rem;
 
-      // The thumbnail takes the shape of the glass panes (the portrait, the cv cards): the same
-      // corners, hairline rim and shadow. The picture is opaque and fills the pane edge to edge, so
-      // there is no glass to show around it and none is drawn.
+      // The thumbnail is a pane of the site's glass that its picture fills (see the mixins at the
+      // top), like the dark portrait and the photographs at the foot of the page.
       .abbr figure {
         --glass-radius: 0.9rem;
-        --glass-rim: rgba(255, 255, 255, 0.9);
-        --glass-rim-soft: rgba(255, 255, 255, 0.35);
-        --glass-rim-faint: rgba(190, 170, 130, 0.2);
         @include glass-pane;
-        overflow: hidden;
+        @include glass-photo;
         margin: 0 0 0.5rem;
-        box-shadow:
-          0 22px 44px -22px rgba(90, 65, 20, 0.35),
-          0 2px 8px rgba(90, 65, 20, 0.07);
-
-        html[data-theme="dark"] & {
-          --glass-rim: rgba(255, 216, 170, 0.95);
-          --glass-rim-soft: rgba(255, 200, 150, 0.3);
-          --glass-rim-faint: rgba(255, 255, 255, 0.07);
-          box-shadow: 0 22px 44px -22px rgba(0, 0, 0, 0.7);
-        }
 
         picture,
         img {
@@ -1236,23 +1513,40 @@ footer.sticky-bottom {
         }
       }
 
+      // The buttons under an entry (abs, arxiv, video, website...) are pills of the site's glass,
+      // the same as the "older news" cue: see .news-more and the glass mixins at the top.
       .links {
-        a.btn {
-          color: var(--global-text-color);
-          border: 1px solid var(--global-text-color);
-          padding-left: 1rem;
-          padding-right: 1rem;
-          padding-top: 0.25rem;
-          padding-bottom: 0.25rem;
-          margin-left: 0;
+        margin-top: 0.55rem; // clear of the line above
 
-          &:hover {
+        a.btn {
+          --glass-radius: 999px;
+          @include glass-pane;
+          @include glass-frosted;
+          margin: 0 0.4rem 0.4rem 0;
+          padding: 0.15rem 0.9rem 0.2rem;
+          color: var(--global-text-color);
+          font-family: inherit;
+          font-size: 0.85rem;
+          font-style: italic;
+          font-weight: 400;
+          letter-spacing: 0;
+          line-height: 1.5;
+          text-transform: lowercase;
+          white-space: nowrap;
+          transition: color 150ms ease;
+
+          html[data-theme="dark"] & {
+            @include glass-smoked;
+          }
+
+          &:hover,
+          &:focus-visible {
             color: var(--global-theme-color);
-            border-color: var(--global-theme-color);
           }
         }
+
         a.award.btn {
-          border-color: var(--global-highlight-color);
+          color: var(--global-highlight-color);
         }
       }
 
@@ -1271,51 +1565,74 @@ footer.sticky-bottom {
         }
       }
 
+      // What a button unfolds under an entry (the abstract, the bibtex, an award): a pane of the
+      // site's glass, like the cards of the cv. It is a one-row grid whose row grows from nothing,
+      // so it opens to exactly the height of its text; closed, it takes no room and is not there.
       .hidden {
-        font-size: 0.875rem;
-        max-height: 0px;
+        --glass-radius: 0.9rem;
+        --glass-rim-shape: 75% 16rem;
+        @include glass-pane;
+        @include glass-frosted;
+        display: grid;
+        grid-template-rows: 0fr;
         overflow: hidden;
+        margin-top: 0;
+        padding: 0 1.1rem;
+        font-size: 0.9rem;
+        line-height: 1.55;
         text-align: justify;
-        transition-property: 0.15s ease;
-        -moz-transition: 0.15s ease;
-        -ms-transition: 0.15s ease;
-        -o-transition: 0.15s ease;
-        transition: all 0.15s ease;
+        -webkit-hyphens: auto;
+        hyphens: auto; // with it the justified lines keep even word spaces
+        opacity: 0;
+        visibility: hidden;
+        transition:
+          grid-template-rows 320ms ease,
+          margin-top 320ms ease,
+          padding 320ms ease,
+          opacity 180ms ease,
+          visibility 0s linear 320ms;
 
-        p {
-          line-height: 1.4em;
-          margin: 10px;
+        html[data-theme="dark"] & {
+          @include glass-smoked;
+        }
+
+        // The content can be squeezed to nothing: closed, the pane has no height at all.
+        > * {
+          min-height: 0;
+          margin: 0;
+          padding: 0;
+          overflow: hidden;
+        }
+
+        figure,
+        pre {
+          margin: 0;
+          background: transparent;
         }
 
         pre {
-          font-size: 1em;
-          line-height: 1.4em;
-          padding: 10px;
+          padding: 0;
+          font-size: 0.85em;
+          line-height: 1.5;
+          text-align: left;
+          -webkit-hyphens: manual;
+          hyphens: manual;
         }
       }
 
       .hidden.open {
-        max-height: 100em;
-        transition-property: 0.15s ease;
-        -moz-transition: 0.15s ease;
-        -ms-transition: 0.15s ease;
-        -o-transition: 0.15s ease;
-        transition: all 0.15s ease;
+        grid-template-rows: 1fr;
+        margin-top: 0.35rem;
+        padding: 0.8rem 1.1rem 0.9rem;
+        opacity: 1;
+        visibility: visible;
+        transition:
+          grid-template-rows 320ms ease,
+          margin-top 320ms ease,
+          padding 320ms ease,
+          opacity 320ms ease 60ms,
+          visibility 0s;
       }
-
-      div.abstract.hidden {
-        border: dashed 1px var(--global-bg-color);
-      }
-
-      div.abstract.hidden.open {
-        border-color: var(--global-text-color);
-      }
-    }
-    div.award.hidden {
-      border: dashed 1px var(--global-bg-color);
-    }
-    div.award.hidden.open {
-      border-color: var(--global-highlight-color);
     }
   }
 }
@@ -1354,6 +1671,63 @@ code {
 ::view-transition-old(root),
 ::view-transition-new(root) {
   animation-duration: 400ms;
+}
+
+// Page to page
+// Following a link to another page of the site does not cut from one page to the next (in browsers
+// with cross-document view transitions; the others simply cut). The ground of the page stays as it
+// is: its colour, and the wash, which wash.js carries on from page to page. The navbar stays. The
+// content of the page that is left fades away where it is, and the content of the new page rises
+// into place. The two are captured under different names (`is-leaving` is set on the page being
+// left, see the <body> in _layouts/default.liquid), so that neither is moved to where the other is.
+// The type keeps all this apart from the change of theme above.
+@view-transition {
+  navigation: auto;
+  types: page;
+}
+
+html:active-view-transition-type(page) {
+  #navbar {
+    view-transition-name: page-navbar;
+  }
+
+  [role="main"] {
+    view-transition-name: page-arriving;
+  }
+
+  &.is-leaving [role="main"] {
+    view-transition-name: page-leaving;
+  }
+
+  // One after the other, so that two pages of text are never seen through each other.
+  &::view-transition-old(page-leaving) {
+    animation: page-leave 180ms ease-out both;
+  }
+
+  &::view-transition-new(page-arriving) {
+    animation: page-arrive 460ms cubic-bezier(0.2, 0.7, 0.2, 1) 170ms both;
+  }
+}
+
+@keyframes page-leave {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes page-arrive {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  @keyframes page-arrive {
+    from {
+      opacity: 0;
+    }
+  }
 }
 
 // Fallback for browsers without the View Transitions API: transition every element individually.

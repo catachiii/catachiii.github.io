@@ -11,3 +11,5 @@ assets/libs/
 node_modules/
 vendor
 .idea
+# Full-size originals of the photographs in assets/img/places/ (388 MB): kept out of the repository
+assets/img/swiss_chongqing/

@@ -2,7 +2,7 @@
 layout: about
 title: about
 permalink: /
-subtitle: '<span class="chinese-name" role="img" aria-label="程锦" lang="zh"></span>'
+subtitle: '<span class="chinese-name" lang="zh-Hans">程锦</span>'
 
 profile:
   align: right
