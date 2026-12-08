@@ -288,11 +288,26 @@ $glass-shadow-night: 0 22px 44px -22px rgba(var(--glass-shade), 0.7);
   }
 }
 
-// Chinese name under the title on the about page: plain text in the reader's own Chinese serif
-// (a Song typeface, the kind that goes with Garamond), the two characters set a little apart.
+// Chinese name under the title on the about page: plain text in a Song typeface (the kind that
+// goes with Garamond), the two characters set a little apart.
+// Phones do not ship a Song typeface, so the site brings its own: the two characters of the name,
+// cut out of Noto Serif SC SemiBold (SIL Open Font License, see noto-serif-sc-name.OFL.txt beside
+// the font). The font holds nothing else: if the name changes, cut the new characters out of
+// NotoSerifSC[wght].ttf at weight 600 with a font subsetter (pyftsubset, or subset-font for Node).
+// The about page preloads it (_includes/head.liquid), so the name is there with the first paint.
+@font-face {
+  font-family: "Chinese Name";
+  src: url("../fonts/noto-serif-sc-name.woff2") format("woff2");
+  font-weight: 600;
+  font-style: normal;
+  font-display: block;
+  unicode-range: U+7A0B, U+9526;
+}
+
 .chinese-name {
   display: inline-block;
-  font-family: "Songti SC", "Noto Serif CJK SC", "Noto Serif SC", "Source Han Serif SC", "Source Han Serif CN", "STSong", "SimSun", serif;
+  font-family:
+    "Chinese Name", "Songti SC", "Noto Serif CJK SC", "Noto Serif SC", "Source Han Serif SC", "Source Han Serif CN", "STSong", "SimSun", serif;
   font-size: 2.2rem;
   font-weight: 600;
   line-height: 2.07rem; // the height the name has always had, so nothing below it moves

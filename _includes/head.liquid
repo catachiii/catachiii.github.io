@@ -22,6 +22,10 @@
 {% endif %}
 
 <!-- Fonts & Icons -->
+{% if page.subtitle contains 'chinese-name' %}
+  <!-- The font of the Chinese name under the title (see .chinese-name in _base.scss) -->
+  <link rel="preload" href="{{ '/assets/fonts/noto-serif-sc-name.woff2' | relative_url }}" as="font" type="font/woff2" crossorigin>
+{% endif %}
 <link defer rel="stylesheet" href="{{ '/assets/css/academicons.min.css' | relative_url | bust_file_cache }}">
 <link defer rel="stylesheet" href="{{ '/assets/css/scholar-icons.css' | relative_url | bust_file_cache }}">
 <link
